@@ -906,7 +906,7 @@
           </div>
           <div class="pocket-single-card">
             <div class="pocket-single-head">
-              <span class="pocket-single-label">Weekly Allowance</span>
+              <span class="pocket-single-label">Monthly Allowance</span>
               <span class="pocket-sync-tag">Synced to Pocket Money</span>
             </div>
             <div class="pocket-single-row">
@@ -1219,19 +1219,30 @@
     }, 0);
   }
 
+  function pmWeeklyFromMonthly(monthlyTotal, refDate){
+    if(!monthlyTotal || monthlyTotal <= 0) return 0;
+    const d = refDate || new Date();
+    const daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    return Math.round((monthlyTotal * 7 / daysInMonth) * 100) / 100;
+  }
+
   function syncPocketBudgetFromMonthly(){
     if(!appData.pocketMoney) appData.pocketMoney = fixPocketMoney(null);
-    const total = Math.round(getMonthlyPocketTotal() * 100) / 100;
-    appData.pocketMoney.budget = total;
+    const monthlyTotal = Math.round(getMonthlyPocketTotal() * 100) / 100;
     const n = new Date();
     const td = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    appData.pocketMoney.budget = pmWeeklyFromMonthly(monthlyTotal, td);
     const a = new Date(td.getFullYear(), td.getMonth(), td.getDate() - ((td.getDay()+1)%7));
     const f = new Date(td.getFullYear(), td.getMonth(), 1);
     const s = a < f ? f : a;
     const ck = s.getFullYear()+'-'+String(s.getMonth()+1).padStart(2,'0')+'-'+String(s.getDate()).padStart(2,'0');
     if(!appData.pocketMoney.wb || typeof appData.pocketMoney.wb !== 'object') appData.pocketMoney.wb = {};
     Object.keys(appData.pocketMoney.wb).forEach(function(k){
-      if(k >= ck) appData.pocketMoney.wb[k] = total;
+      if(k >= ck){
+        const p = k.split('-');
+        const kd = new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
+        appData.pocketMoney.wb[k] = pmWeeklyFromMonthly(monthlyTotal, kd);
+      }
     });
   }
   syncPocketBudgetFromMonthly();
@@ -1606,7 +1617,10 @@
   }
   function pmRateOf(k){
     const pm = appData.pocketMoney;
-    return (pm.wb && pm.wb[k] !== undefined) ? pm.wb[k] : pm.budget;
+    if(pm.wb && pm.wb[k] !== undefined) return pm.wb[k];
+    const monthlyTotal = getMonthlyPocketTotal();
+    if(monthlyTotal > 0 && k) return pmWeeklyFromMonthly(monthlyTotal, pmPd(k));
+    return pm.budget;
   }
   function pmComputeWeek(start){
     const sg = pmSegOf(start), s = sg.s, e = sg.e, k = pmDs(s), end = pmDs(e);
@@ -1687,11 +1701,11 @@
   }
 
   function renderPocketMoney(){
-    const budgetTotal = getMonthlyPocketTotal();
+    const w = pmComputeWeek(pmWs);
     const badgeEl = document.getElementById('pm-budget-badge');
     if(badgeEl){
-      badgeEl.textContent = budgetTotal > 0
-        ? ('৳' + pmFmt(pmR2(budgetTotal)) + ' / wk')
+      badgeEl.textContent = w.rate > 0
+        ? ('৳' + pmFmt(pmR2(w.rate)) + ' / wk')
         : 'Set Budget';
     }
 
@@ -1700,7 +1714,6 @@
       return;
     }
 
-    const w = pmComputeWeek(pmWs);
     const s = w.s, e = w.e;
     const tdStr = pmDs(pmTodayDate());
 
