@@ -1034,11 +1034,11 @@
               <div class="field">
                 <label>Category</label>
                 <div class="pm-seg" id="pm-chips">
-                  <button type="button" class="pm-chip active" data-cat="Fuel">
+                  <button type="button" class="pm-chip" data-cat="Fuel">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 22V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M3 10h12"/><path d="M15 8h2a2 2 0 0 1 2 2v7a2 2 0 0 0 2 2h0"/><path d="M2 22h14"/></svg>
                     Fuel
                   </button>
-                  <button type="button" class="pm-chip" data-cat="Others">
+                  <button type="button" class="pm-chip active" data-cat="Others">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
                     Others
                   </button>
@@ -1655,7 +1655,7 @@
 
   let pmWs = pmSegOf(pmTodayDate()).s;
   let pmSel = pmDs(pmTodayDate());
-  let pmCat = 'Fuel';
+  let pmCat = 'Others';
   let pmSubTab = 'week';
   let pmFilterByDay = false;
   let pmSumScope = 'month';
