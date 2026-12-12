@@ -12,13 +12,17 @@
 
 <br><br>
 
-<a href="https://github.com/sayedmdsafwan/SafwanExp/releases/latest/download/app-debug.apk">
+<a href="https://github.com/sayedmdsafwan/SafwanExp/releases/latest/download/SafwanExp-release.apk">
   <img alt="Download APK" src="https://img.shields.io/badge/%E2%AC%87%20Download%20APK-2FC48D?style=for-the-badge&logo=android&logoColor=white" height="40">
+</a>
+&nbsp;&nbsp;
+<a href="https://sayedmdsafwan.github.io/SafwanExp/">
+  <img alt="Open Web App (PWA)" src="https://img.shields.io/badge/%F0%9F%8C%90%20Open%20Web%20App%20(PWA)-1F4E89?style=for-the-badge&logo=googlechrome&logoColor=white" height="40">
 </a>
 
 <br>
 
-<a href="https://sayedmdsafwan.github.io/SafwanExp/app.html"><strong>🌐 Live Demo</strong></a> · [Releases](https://github.com/sayedmdsafwan/SafwanExp/releases) · [Report Issue](https://github.com/sayedmdsafwan/SafwanExp/issues)
+<a href="https://sayedmdsafwan.github.io/SafwanExp/"><strong>🌐 Open Web App (PWA)</strong></a> · [Releases](https://github.com/sayedmdsafwan/SafwanExp/releases) · [Report Issue](https://github.com/sayedmdsafwan/SafwanExp/issues)
 
 </div>
 
@@ -38,10 +42,12 @@ Safwan Exp keeps your daily spending, weekly pocket money, and monthly budget in
 
 ## 📲 Install
 
-1. Download the [latest APK](https://github.com/sayedmdsafwan/SafwanExp/releases/latest/download/app-debug.apk) on your Android device (Android 7.0+).
+### Option 1: Android APK (Signed Release)
+1. Download the [latest signed release APK](https://github.com/sayedmdsafwan/SafwanExp/releases/latest/download/SafwanExp-release.apk) on your Android device (Android 7.0+).
 2. Allow **Install unknown apps** if prompted, then tap **Install**.
 
-> Prefer to try it in your browser first? Open the [Live Demo](https://sayedmdsafwan.github.io/SafwanExp/app.html).
+### Option 2: Installable Web App (PWA)
+Open the [Safwan Exp Web App (PWA)](https://sayedmdsafwan.github.io/SafwanExp/) directly in any mobile or desktop browser and tap **Install App** at the bottom to install it offline on your home screen.
 
 ## 🛠 Build from Source
 
