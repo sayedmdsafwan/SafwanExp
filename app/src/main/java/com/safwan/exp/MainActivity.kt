@@ -2,11 +2,13 @@ package com.safwan.exp
 
 import android.annotation.SuppressLint
 import android.database.Cursor
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.util.Base64
 import android.util.Log
+import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -14,9 +16,14 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 
@@ -66,7 +73,13 @@ import java.io.IOException
  */
 class MainActivity : AppCompatActivity() {
 
+    private lateinit var rootContainer: FrameLayout
     private lateinit var webView: WebView
+
+    companion object {
+        private const val COLOR_BG_DARK = 0xFF0A0B0D.toInt()
+        private const val COLOR_BG_LIGHT = 0xFFF7F6F1.toInt()
+    }
 
     /** Bytes queued for the next successful ACTION_CREATE_DOCUMENT result. */
     private var pendingBackupBytes: ByteArray? = null
@@ -82,22 +95,70 @@ class MainActivity : AppCompatActivity() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
         super.onCreate(savedInstanceState)
-        WindowCompat.setDecorFitsSystemWindows(window, false)
 
-        val root = FrameLayout(this)
-        webView = WebView(this)
-        root.addView(
+        rootContainer = FrameLayout(this).apply {
+            setBackgroundColor(COLOR_BG_DARK)
+        }
+        webView = WebView(this).apply {
+            setBackgroundColor(COLOR_BG_DARK)
+            overScrollMode = WebView.OVER_SCROLL_NEVER
+        }
+        rootContainer.addView(
             webView,
             FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
         )
-        setContentView(root)
+        setContentView(rootContainer)
+
+        // Keep web content clear of the status bar, display cutout, navigation bar and IME keyboard
+        // across Android 7 (API 24) through Android 17 (API 37). Consuming insets also ensures CSS
+        // env(safe-area-inset-*) resolves to 0 so there is never double padding.
+        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { v, insets ->
+            val i = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
+            )
+            v.setPadding(i.left, i.top, i.right, i.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (webView.canGoBack()) {
+                    webView.goBack()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
 
         setupWebView()
         webView.loadUrl("file:///android_asset/index.html")
+    }
+
+    override fun onPause() {
+        webView.onPause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        webView.onResume()
+    }
+
+    override fun onDestroy() {
+        (webView.parent as? ViewGroup)?.removeView(webView)
+        webView.destroy()
+        super.onDestroy()
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -169,9 +230,13 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun setStatusBarStyle(isDark: Boolean) {
             runOnUiThread {
+                val bgColor = if (isDark) COLOR_BG_DARK else COLOR_BG_LIGHT
+                rootContainer.setBackgroundColor(bgColor)
+                webView.setBackgroundColor(bgColor)
                 val insetsController = WindowCompat.getInsetsController(window, webView)
-                // Light status bar icons look correct on a dark app background, and vice versa.
+                // Light system bar icons look correct on a dark app background, and vice versa.
                 insetsController.isAppearanceLightStatusBars = !isDark
+                insetsController.isAppearanceLightNavigationBars = !isDark
             }
         }
     }
