@@ -14,9 +14,10 @@ Safwan Exp is a **100% offline, zero-permission** personal expense ledger & mont
 - **Android Shell:** Kotlin, single `AppCompatActivity` (`MainActivity.kt`) hosting a cold-start-hardened `WebView`. `minSdk 24`, `compileSdk 37`, `targetSdk 37`.
 - **Single-File SPA:** All HTML, CSS, and Vanilla JS live in `app/src/main/assets/index.html` (zero frameworks, zero external CDNs, zero build step).
 - **Zero-Permission SAF Bridge (`window.AndroidBridge`):**
-  - `saveFile(base64Data, filename)` → Android `CreateDocument("application/json")` → calls `window.onAndroidSaveResult(status, msg)`.
-  - `openFilePicker()` → Android `GetContent("*/*")` (wildcard MIME intentionally used because file managers mis-tag `.json`; Kotlin validates `.json` extension before returning Base64 via `window.onAndroidFileContent(base64)`).
+  - `saveFile(base64Data, filename)` → off-main-thread Base64 decode & SAF `CreateDocument("application/json")` write → calls `window.onAndroidSaveResult(status, msg)` (via `JSONObject.quote`).
+  - `openFilePicker()` → Android `GetContent("*/*")` (wildcard MIME intentionally used because file managers mis-tag `.json`; Kotlin validates normalized `.json` extension or `application/json` MIME when extension is missing, enforces a 5 MB read cap, and encodes Base64 off the main thread before calling `window.onAndroidFileContent(base64)`).
   - `setStatusBarStyle(isDark)` → syncs native background color and light/dark system bar icons with the in-app theme toggle.
+  - `setBackIntercept(enabled)` → toggles native back interception (`false` by default on root `main` so Android 17 / API 37 predictive back works natively; `true` when modals, menus, or sub-pages are open, routing back to `window.onAndroidBack()`).
 - **Strict Restore Validation:** Restored JSON payloads are strictly schema-, type-, and length-validated in JS before writing to `localStorage`.
 - **Cold-Start Zoom Guard:** `useWideViewPort = true`, `loadWithOverviewMode = true`, `textZoom = 100`, plus `setInitialScale(0)` in `onPageFinished` prevent first-install WebView zoom glitches.
 - **PWA Install Pill Invariant:** Shown **only on mobile** (Android Chrome 1-tap `beforeinstallprompt` / iOS Safari *Share → Add to Home Screen*), never on desktop, never in standalone/installed mode, dismissible per session via `×`.

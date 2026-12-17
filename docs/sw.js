@@ -10,7 +10,7 @@
  * Always bump `CACHE_NAME` whenever any file in `docs/` changes so returning PWA
  * users receive the updated bundle immediately.
  */
-const CACHE_NAME = 'safwanexp-pwa-v1.5.3';
+const CACHE_NAME = 'safwanexp-pwa-v1.5.4';
 const ASSETS = [
   './',
   './index.html',
@@ -36,6 +36,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.origin !== self.location.origin) return;
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request).then((resp) => {
@@ -57,7 +59,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
         return resp;
-      }).catch(() => caches.match('./index.html'));
+      }).catch(() => new Response('', { status: 503, statusText: 'Offline' }));
     })
   );
 });

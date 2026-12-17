@@ -24,8 +24,12 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.util.Locale
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 /**
  * Safwan Exp — Single-activity Android WebView host (Kotlin, minSdk 24, targetSdk 37).
@@ -34,8 +38,8 @@ import java.io.IOException
  * - 100% offline, zero runtime permissions (not even INTERNET).
  * - Hosts the single-file SPA `file:///android_asset/index.html` (mirrored to `docs/index.html`
  *   for the GitHub Pages PWA). See `AGENTS.md` for mirroring, signing, and release rules.
- * - Exposes `window.AndroidBridge` (`saveFile`, `openFilePicker`, `setStatusBarStyle`) for
- *   zero-permission SAF JSON backup/restore and dynamic light/dark system bar tinting.
+ * - Exposes `window.AndroidBridge` (`saveFile`, `openFilePicker`, `setStatusBarStyle`, `setBackIntercept`) for
+ *   zero-permission SAF JSON backup/restore, dynamic light/dark system bar tinting, and predictive back.
  *
  * FIX NOTE (Backup bug):
  * Backups used to be written straight to the public Downloads folder via
@@ -82,14 +86,22 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var rootContainer: FrameLayout
     private lateinit var webView: WebView
+    private lateinit var backCallback: OnBackPressedCallback
+    private val ioExecutor: ExecutorService = Executors.newSingleThreadExecutor()
 
     companion object {
         private const val COLOR_BG_DARK = 0xFF0A0B0D.toInt()
         private const val COLOR_BG_LIGHT = 0xFFF7F6F1.toInt()
+        private const val MAX_RESTORE_BYTES = 5 * 1024 * 1024
     }
 
-    /** Bytes queued for the next successful ACTION_CREATE_DOCUMENT result. */
+    private class FileTooLargeException : IOException("Backup file exceeds 5 MB limit")
+
+    /** Bytes queued for the next successful ACTION_CREATE_DOCUMENT result (UI thread only). */
     private var pendingBackupBytes: ByteArray? = null
+
+    /** Prevents overlapping SAF pickers and clobbering pendingBackupBytes (UI thread only). */
+    private var pickerInFlight: Boolean = false
 
     private val filePickerLauncher =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -137,16 +149,15 @@ class MainActivity : AppCompatActivity() {
             WindowInsetsCompat.CONSUMED
         }
 
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+        // Disabled by default so Android 17 (API 37) predictive back works natively on the root page.
+        // JS toggles this via AndroidBridge.setBackIntercept(true) when a modal, menu, or sub-page is open.
+        backCallback = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
-                if (webView.canGoBack()) {
-                    webView.goBack()
-                } else {
-                    isEnabled = false
-                    onBackPressedDispatcher.onBackPressed()
-                }
+                if (isFinishing || isDestroyed) return
+                webView.evaluateJavascript("window.onAndroidBack && window.onAndroidBack();", null)
             }
-        })
+        }
+        onBackPressedDispatcher.addCallback(this, backCallback)
 
         setupWebView()
         webView.loadUrl("file:///android_asset/index.html")
@@ -163,6 +174,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        ioExecutor.shutdownNow()
+        pendingBackupBytes = null
+        pickerInFlight = false
+        webView.removeJavascriptInterface("AndroidBridge")
+        webView.stopLoading()
         (webView.parent as? ViewGroup)?.removeView(webView)
         webView.destroy()
         super.onDestroy()
@@ -208,15 +224,39 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun saveFile(base64Data: String, filename: String) {
             runOnUiThread {
-                try {
-                    // Queue the bytes, then let the user pick exactly where
-                    // they want the backup saved via the system picker.
-                    pendingBackupBytes = Base64.decode(base64Data, Base64.DEFAULT)
-                    createBackupLauncher.launch(filename)
-                } catch (e: Exception) {
-                    Log.e("AndroidBridge", "saveFile failed", e)
-                    pendingBackupBytes = null
-                    notifySaveResult("error", e.message ?: "Unknown error")
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (pickerInFlight) {
+                    notifySaveResult("error", "Another file operation is already in progress")
+                    return@runOnUiThread
+                }
+                pickerInFlight = true
+                ioExecutor.execute {
+                    try {
+                        // Decode off the main thread, then launch SAF picker on UI thread.
+                        val decoded = Base64.decode(base64Data, Base64.DEFAULT)
+                        runOnUiThread {
+                            if (isFinishing || isDestroyed) {
+                                pickerInFlight = false
+                                return@runOnUiThread
+                            }
+                            try {
+                                pendingBackupBytes = decoded
+                                createBackupLauncher.launch(filename)
+                            } catch (e: Exception) {
+                                Log.e("AndroidBridge", "createBackupLauncher failed", e)
+                                pendingBackupBytes = null
+                                pickerInFlight = false
+                                notifySaveResult("error", e.message ?: "Unknown error")
+                            }
+                        }
+                    } catch (e: Exception) {
+                        Log.e("AndroidBridge", "saveFile decode failed", e)
+                        runOnUiThread {
+                            pendingBackupBytes = null
+                            pickerInFlight = false
+                            notifySaveResult("error", e.message ?: "Unknown error")
+                        }
+                    }
                 }
             }
         }
@@ -224,10 +264,13 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun openFilePicker() {
             runOnUiThread {
+                if (isFinishing || isDestroyed || pickerInFlight) return@runOnUiThread
+                pickerInFlight = true
                 try {
                     // "*/*" is intentional -> see FIX NOTE above the class.
                     filePickerLauncher.launch("*/*")
                 } catch (e: Exception) {
+                    pickerInFlight = false
                     Log.e("AndroidBridge", "openFilePicker failed", e)
                     Toast.makeText(this@MainActivity, "Could not open file picker", Toast.LENGTH_SHORT).show()
                 }
@@ -237,6 +280,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun setStatusBarStyle(isDark: Boolean) {
             runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 val bgColor = if (isDark) COLOR_BG_DARK else COLOR_BG_LIGHT
                 rootContainer.setBackgroundColor(bgColor)
                 webView.setBackgroundColor(bgColor)
@@ -246,11 +290,21 @@ class MainActivity : AppCompatActivity() {
                 insetsController.isAppearanceLightNavigationBars = !isDark
             }
         }
+
+        @JavascriptInterface
+        fun setBackIntercept(enabled: Boolean) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                backCallback.isEnabled = enabled
+            }
+        }
     }
 
     private fun notifySaveResult(status: String, msg: String) {
-        val safeMsg = msg.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ")
-        val js = "window.onAndroidSaveResult && window.onAndroidSaveResult('$status', '$safeMsg');"
+        if (isFinishing || isDestroyed) return
+        val quotedStatus = JSONObject.quote(status)
+        val quotedMsg = JSONObject.quote(msg)
+        val js = "window.onAndroidSaveResult && window.onAndroidSaveResult($quotedStatus, $quotedMsg);"
         webView.evaluateJavascript(js, null)
     }
 
@@ -262,22 +316,31 @@ class MainActivity : AppCompatActivity() {
         pendingBackupBytes = null
 
         if (uri == null) {
+            pickerInFlight = false
             // User backed out of the picker without choosing a location.
             notifySaveResult("cancelled", "")
             return
         }
         if (bytes == null) {
+            pickerInFlight = false
             notifySaveResult("error", "Backup data was lost, please try again")
             return
         }
-        try {
-            val resolver = contentResolver
-            resolver.openOutputStream(uri)?.use { out -> out.write(bytes) }
-                ?: throw IOException("Could not open output stream")
-            notifySaveResult("ok", "")
-        } catch (e: Exception) {
-            Log.e("AndroidBridge", "handleBackupDestination failed", e)
-            notifySaveResult("error", e.message ?: "Unknown error")
+        ioExecutor.execute {
+            try {
+                contentResolver.openOutputStream(uri)?.use { out -> out.write(bytes) }
+                    ?: throw IOException("Could not open output stream")
+                runOnUiThread {
+                    pickerInFlight = false
+                    notifySaveResult("ok", "")
+                }
+            } catch (e: Exception) {
+                Log.e("AndroidBridge", "handleBackupDestination failed", e)
+                runOnUiThread {
+                    pickerInFlight = false
+                    notifySaveResult("error", e.message ?: "Unknown error")
+                }
+            }
         }
     }
 
@@ -285,20 +348,53 @@ class MainActivity : AppCompatActivity() {
     // Restoring backups (user picks the source via SAF)
     // ─────────────────────────────────────────────
     private fun handlePickedFile(uri: Uri?) {
-        if (uri == null) return // user cancelled picker
-        try {
-            val name = queryDisplayName(uri) ?: uri.lastPathSegment ?: ""
-            if (!name.lowercase().endsWith(".json")) {
-                Toast.makeText(this, "Only .json backup files can be restored", Toast.LENGTH_SHORT).show()
-                return
+        if (uri == null) {
+            pickerInFlight = false
+            return // user cancelled picker
+        }
+        ioExecutor.execute {
+            try {
+                val name = (queryDisplayName(uri) ?: uri.lastPathSegment ?: "").trim()
+                val hasJsonExt = name.lowercase(Locale.ROOT).endsWith(".json")
+                val baseName = name.substringAfterLast('/')
+                val missingExt = !baseName.contains('.')
+                val mimeType = try { contentResolver.getType(uri) } catch (_: Exception) { null }
+                val isJsonMime = missingExt && mimeType.equals("application/json", ignoreCase = true)
+                if (!hasJsonExt && !isJsonMime) {
+                    runOnUiThread {
+                        pickerInFlight = false
+                        if (!isFinishing && !isDestroyed) {
+                            Toast.makeText(this, "Only .json backup files can be restored", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    return@execute
+                }
+                val bytes = readBytes(uri)
+                val base64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
+                val js = "window.onAndroidFileContent && window.onAndroidFileContent(${JSONObject.quote(base64)});"
+                runOnUiThread {
+                    pickerInFlight = false
+                    if (!isFinishing && !isDestroyed) {
+                        webView.evaluateJavascript(js, null)
+                    }
+                }
+            } catch (e: FileTooLargeException) {
+                Log.w("AndroidBridge", "handlePickedFile rejected oversized file", e)
+                runOnUiThread {
+                    pickerInFlight = false
+                    if (!isFinishing && !isDestroyed) {
+                        Toast.makeText(this, "Backup file is too large (max 5 MB)", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("AndroidBridge", "handlePickedFile failed", e)
+                runOnUiThread {
+                    pickerInFlight = false
+                    if (!isFinishing && !isDestroyed) {
+                        Toast.makeText(this, "Could not read the selected file", Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
-            val bytes = readBytes(uri)
-            val base64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
-            val js = "window.onAndroidFileContent && window.onAndroidFileContent('$base64');"
-            webView.evaluateJavascript(js, null)
-        } catch (e: Exception) {
-            Log.e("AndroidBridge", "handlePickedFile failed", e)
-            Toast.makeText(this, "Could not read the selected file", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -321,9 +417,14 @@ class MainActivity : AppCompatActivity() {
         val out = ByteArrayOutputStream()
         input.use { stream ->
             val buffer = ByteArray(8192)
+            var totalRead = 0
             while (true) {
                 val read = stream.read(buffer)
                 if (read == -1) break
+                totalRead += read
+                if (totalRead > MAX_RESTORE_BYTES) {
+                    throw FileTooLargeException()
+                }
                 out.write(buffer, 0, read)
             }
         }

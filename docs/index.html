@@ -9,7 +9,11 @@
   <title>Safwan Exp · Expense Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+  <script>
+    (function(){try{if(localStorage.getItem("xpns_theme")!=="dark"){document.documentElement.classList.add("light");var m=document.getElementById("themeColorMeta");if(m)m.setAttribute("content","#f7f6f1");}}catch(e){document.documentElement.classList.add("light");}})();
+  </script>
   <style>
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
     :root{
@@ -104,7 +108,7 @@
     .content-area{
       flex:1;overflow-y:auto;
       padding-top:calc(var(--topbar-h) + env(safe-area-inset-top));
-      padding-bottom:calc(var(--nav-h) + 28px);
+      padding-bottom:calc(var(--nav-h) + 28px + env(safe-area-inset-bottom, 0px));
     }
 
     /* ═══ RECEIPT PERFORATION (signature motif) ═══ */
@@ -273,11 +277,11 @@
     .progress-fill{height:100%;border-radius:6px;background:linear-gradient(90deg, var(--accent2), var(--accent));transition:width .4s cubic-bezier(.2,.8,.3,1);position:relative;overflow:hidden;}
     .progress-fill.over{background:linear-gradient(90deg,#c93a4d,var(--red));}
     .progress-fill::after{
-      content:'';position:absolute;inset:0;
-      background:linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.28) 46%, transparent 62%);
-      background-size:220% 100%;animation:shine 3.2s ease-in-out infinite;
+      content:'';position:absolute;top:0;bottom:0;left:0;width:60%;
+      background:linear-gradient(100deg, transparent 0%, rgba(255,255,255,0.28) 50%, transparent 100%);
+      will-change:transform;animation:shine 3.2s ease-in-out infinite;
     }
-    @keyframes shine{0%{background-position:140% 0;}100%{background-position:-40% 0;}}
+    @keyframes shine{0%{transform:translate3d(-120%,0,0);}100%{transform:translate3d(280%,0,0);}}
     .progress-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:10.5px;font-weight:700;color:var(--text3);font-family:var(--mono);flex-wrap:wrap;}
     .progress-meta.end{justify-content:flex-end;}
 
@@ -320,7 +324,7 @@
     html.light .count-badge{color:var(--accent);}
 
     /* ═══ LIST ROW ═══ */
-    .list-row{display:flex;align-items:flex-start;gap:10px;padding:13px 14px;border-top:1px solid var(--border);transition:background .12s;cursor:default;}
+    .list-row{display:flex;align-items:flex-start;gap:10px;padding:13px 14px;border-top:1px solid var(--border);transition:background .12s;cursor:default;content-visibility:auto;contain-intrinsic-size:0 74px;}
     .list-row:hover{background:var(--card2);}
     .list-row.dragging{opacity:.4;cursor:grabbing;}
     .list-row.drag-over{border-top:2px solid var(--accent);margin-top:-1px;}
@@ -648,7 +652,7 @@
 
     /* ═══ TOAST ═══ */
     .toast{
-      position:fixed;bottom:calc(var(--nav-h) + 16px);left:50%;
+      position:fixed;bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom, 0px));left:50%;
       transform:translateX(-50%) translateY(20px);
       background:var(--card);border:1px solid var(--border2);color:var(--text);
       padding:11px 18px;border-radius:999px;font-size:12.5px;font-weight:700;
@@ -680,7 +684,7 @@
     }
     .modal-overlay.show .modal{transform:translateY(0);}
     .modal-handle{width:36px;height:4px;border-radius:2px;background:var(--border2);margin:0 auto 16px;}
-    .modal-inner{padding:0 20px 28px;}
+    .modal-inner{padding:0 20px calc(28px + env(safe-area-inset-bottom, 0px));}
     .modal-title{font-size:16.5px;font-weight:800;margin-bottom:6px;letter-spacing:-.2px;}
     .modal-msg{font-size:13px;color:var(--text2);margin-bottom:18px;line-height:1.6;}
     .modal-input{
@@ -715,7 +719,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="SafwanExp">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 </head>
@@ -1139,13 +1143,31 @@
 
 <script>
   /* ═══════════════════════════════
-     SAFE STORAGE HELPERS
+     SAFE STORAGE & PRECISION HELPERS
   ═══════════════════════════════ */
   function safeGetStorage(key){
     try{ return localStorage.getItem(key); }catch(e){ return null; }
   }
   function safeSetStorage(key, val){
-    try{ localStorage.setItem(key, val); }catch(e){}
+    try{ localStorage.setItem(key, val); return true; }catch(e){ return false; }
+  }
+  function r2(n){
+    const x = Number(n);
+    if(!isFinite(x)) return 0;
+    const res = Math.round((x + (x >= 0 ? Number.EPSILON : -Number.EPSILON)) * 100) / 100;
+    return res === 0 ? 0 : res;
+  }
+  function safePos(v){
+    const x = Number(v);
+    return (isFinite(x) && x > 0) ? r2(x) : 0;
+  }
+  function sanitizeFieldNumber(raw){
+    const s = String(raw === undefined || raw === null ? "" : raw).trim();
+    if(!s) return "";
+    const n = Number(s);
+    if(!isFinite(n) || n < 0) return "";
+    const clamped = Math.min(99999999, r2(n));
+    return clamped > 0 ? String(clamped) : "";
   }
 
   /* ═══════════════════════════════
@@ -1155,24 +1177,47 @@
     try{ return JSON.parse(safeGetStorage("xpns_app")); }catch(e){ return null; }
   })();
 
+  let _lastPmId = 0;
+  function nextPmExpId(){
+    let maxExisting = _lastPmId;
+    if(appData && appData.pocketMoney && Array.isArray(appData.pocketMoney.exp)){
+      for(let i = 0; i < appData.pocketMoney.exp.length; i++){
+        const id = appData.pocketMoney.exp[i] && appData.pocketMoney.exp[i].id;
+        if(typeof id === 'number' && isFinite(id) && id > maxExisting) maxExisting = id;
+      }
+    }
+    const now = Date.now();
+    _lastPmId = now > maxExisting ? now : maxExisting + 1;
+    return _lastPmId;
+  }
+
   function fixPocketMoney(o){
-    o = (o && typeof o === 'object') ? o : {};
+    o = (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
     const b = Number(o.budget);
-    const budget = (isFinite(b) && b >= 0) ? Math.round(b * 100) / 100 : 0;
+    const budget = (isFinite(b) && b >= 0) ? r2(b) : 0;
     const wb = {};
-    if(o.wb && typeof o.wb === 'object'){
+    if(o.wb && typeof o.wb === 'object' && !Array.isArray(o.wb)){
       Object.keys(o.wb).forEach(function(k){
         const v = Number(o.wb[k]);
-        if(/^\d{4}-\d{2}-\d{2}$/.test(k) && isFinite(v) && v >= 0) wb[k] = Math.round(v * 100) / 100;
+        if(/^\d{4}-\d{2}-\d{2}$/.test(k) && isFinite(v) && v >= 0) wb[k] = r2(v);
       });
     }
+    const usedIds = new Set();
+    let fallbackId = Date.now();
     const exp = (Array.isArray(o.exp) ? o.exp : []).filter(function(x){
-      return x && Number(x.a) > 0 && isFinite(Number(x.a)) && typeof x.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.d);
-    }).map(function(x, idx){
+      return x && typeof x === 'object' && !Array.isArray(x) && Number(x.a) > 0 && isFinite(Number(x.a)) && typeof x.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.d);
+    }).map(function(x){
+      let id = (typeof x.id === 'number' && isFinite(x.id) && !usedIds.has(x.id)) ? x.id : 0;
+      if(!id){
+        while(usedIds.has(fallbackId)) fallbackId++;
+        id = fallbackId++;
+      }
+      usedIds.add(id);
+      if(id > _lastPmId) _lastPmId = id;
       return {
-        id: (typeof x.id === 'number' && isFinite(x.id)) ? x.id : (Date.now() + idx),
+        id: id,
         d: x.d,
-        a: Math.round(Number(x.a) * 100) / 100,
+        a: r2(Number(x.a)),
         c: x.c === 'Fuel' ? 'Fuel' : 'Others',
         n: typeof x.n === 'string' ? x.n.slice(0, 60) : ''
       };
@@ -1180,7 +1225,7 @@
     return { budget: budget, wb: wb, exp: exp };
   }
 
-  if(!appData || typeof appData !== 'object'){
+  if(!appData || typeof appData !== 'object' || Array.isArray(appData)){
     appData = {
       tabs: [{name:"Main Budget", budget:"", items:[]}],
       active: 0,
@@ -1188,55 +1233,67 @@
       pocketMoney: null
     };
   }
-  if(!Array.isArray(appData.tabs) || appData.tabs.length === 0){
+  appData.tabs = (Array.isArray(appData.tabs) ? appData.tabs : []).filter(function(t){
+    return t && typeof t === 'object' && !Array.isArray(t);
+  });
+  if(appData.tabs.length === 0){
     appData.tabs = [{name:"Main Budget", budget:"", items:[]}];
   }
-  if(typeof appData.active !== 'number' || appData.active < 0 || appData.active >= appData.tabs.length){
+  if(typeof appData.active !== 'number' || !Number.isInteger(appData.active) || appData.active < 0 || appData.active >= appData.tabs.length){
     appData.active = 0;
   }
   appData.tabs.forEach(function(t){
-    if(!Array.isArray(t.items)) t.items = [];
+    t.items = (Array.isArray(t.items) ? t.items : []).filter(function(x){
+      return x && typeof x === 'object' && !Array.isArray(x);
+    });
     if(t.budget === undefined || t.budget === null) t.budget = "";
-    if(!t.name) t.name = "Tab";
+    if(!t.name || typeof t.name !== 'string') t.name = "Tab";
   });
-  if(!appData.monthly || typeof appData.monthly !== 'object'){
+  if(!appData.monthly || typeof appData.monthly !== 'object' || Array.isArray(appData.monthly)){
     appData.monthly = { income: "", fixed: [], variable: [], pocket: [] };
   }
-  if(!Array.isArray(appData.monthly.fixed)) appData.monthly.fixed = [];
-  if(!Array.isArray(appData.monthly.variable)) appData.monthly.variable = [];
-  if(!Array.isArray(appData.monthly.pocket)) appData.monthly.pocket = [];
+  appData.monthly.fixed = (Array.isArray(appData.monthly.fixed) ? appData.monthly.fixed : []).filter(function(x){
+    return x && typeof x === 'object' && !Array.isArray(x);
+  });
+  appData.monthly.variable = (Array.isArray(appData.monthly.variable) ? appData.monthly.variable : []).filter(function(x){
+    return x && typeof x === 'object' && !Array.isArray(x);
+  });
+  appData.monthly.pocket = (Array.isArray(appData.monthly.pocket) ? appData.monthly.pocket : []).filter(function(x){
+    return x && typeof x === 'object' && !Array.isArray(x);
+  });
   if(appData.monthly.income === undefined || appData.monthly.income === null) appData.monthly.income = "";
   appData.monthly.variable.forEach(function(v){ if(v.done === undefined) v.done = false; });
 
-  if(!appData.pocketMoney || typeof appData.pocketMoney !== 'object'){
+  let migratedLegacyPm = false;
+  if(!appData.pocketMoney || typeof appData.pocketMoney !== 'object' || Array.isArray(appData.pocketMoney)){
     let legacyPm = null;
     try{ legacyPm = JSON.parse(safeGetStorage("weeklyBudget.v1")); }catch(e){}
+    if(legacyPm) migratedLegacyPm = true;
     appData.pocketMoney = fixPocketMoney(legacyPm);
   } else {
     appData.pocketMoney = fixPocketMoney(appData.pocketMoney);
   }
 
-  function save(){ safeSetStorage("xpns_app", JSON.stringify(appData)); }
+  function save(){ return safeSetStorage("xpns_app", JSON.stringify(appData)); }
   function currentTab(){ return appData.tabs[appData.active]; }
 
   function getMonthlyPocketTotal(){
     if(!appData.monthly || !Array.isArray(appData.monthly.pocket)) return 0;
-    return appData.monthly.pocket.reduce(function(sum, item){
-      const val = Number(item && item.amount);
-      return sum + (isFinite(val) && val > 0 ? val : 0);
-    }, 0);
+    return r2(appData.monthly.pocket.reduce(function(sum, item){
+      return sum + safePos(item && item.amount);
+    }, 0));
   }
 
   function pmWeeklyFromMonthly(monthlyTotal, refDate){
     if(!monthlyTotal || monthlyTotal <= 0) return 0;
     const d = refDate || new Date();
     const daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-    return Math.round((monthlyTotal * 7 / daysInMonth) * 100) / 100;
+    return r2(monthlyTotal * 7 / daysInMonth);
   }
 
   function syncPocketBudgetFromMonthly(){
     if(!appData.pocketMoney) appData.pocketMoney = fixPocketMoney(null);
-    const monthlyTotal = Math.round(getMonthlyPocketTotal() * 100) / 100;
+    const monthlyTotal = r2(getMonthlyPocketTotal());
     const n = new Date();
     const td = new Date(n.getFullYear(), n.getMonth(), n.getDate());
     appData.pocketMoney.budget = pmWeeklyFromMonthly(monthlyTotal, td);
@@ -1244,7 +1301,7 @@
     const f = new Date(td.getFullYear(), td.getMonth(), 1);
     const s = a < f ? f : a;
     const ck = s.getFullYear()+'-'+String(s.getMonth()+1).padStart(2,'0')+'-'+String(s.getDate()).padStart(2,'0');
-    if(!appData.pocketMoney.wb || typeof appData.pocketMoney.wb !== 'object') appData.pocketMoney.wb = {};
+    if(!appData.pocketMoney.wb || typeof appData.pocketMoney.wb !== 'object' || Array.isArray(appData.pocketMoney.wb)) appData.pocketMoney.wb = {};
     Object.keys(appData.pocketMoney.wb).forEach(function(k){
       if(k >= ck){
         const p = k.split('-');
@@ -1254,12 +1311,102 @@
     });
   }
   syncPocketBudgetFromMonthly();
+  if(migratedLegacyPm) save();
+
+  /* ═══════════════════════════════
+     INPUT DEBOUNCE TIMERS (HOISTED)
+  ═══════════════════════════════ */
+  let budgetTimer = null;
+  let incomeTimer = null;
+  let pocketTimer = null;
+  let scrollActiveTabIntoView = false;
+
+  function cancelInputTimers(){
+    if(budgetTimer){ clearTimeout(budgetTimer); budgetTimer = null; }
+    if(incomeTimer){ clearTimeout(incomeTimer); incomeTimer = null; }
+    if(pocketTimer){ clearTimeout(pocketTimer); pocketTimer = null; }
+  }
+
+  function flushPendingInputs(){
+    let dirty = false;
+    if(budgetTimer){
+      clearTimeout(budgetTimer); budgetTimer = null;
+      const bEl = document.getElementById("budget");
+      if(bEl) currentTab().budget = sanitizeFieldNumber(bEl.value);
+      if(currentPage === 'main') renderMainStats();
+      dirty = true;
+    }
+    if(incomeTimer){
+      clearTimeout(incomeTimer); incomeTimer = null;
+      const iEl = document.getElementById("monthly-income");
+      if(iEl) appData.monthly.income = sanitizeFieldNumber(iEl.value);
+      if(currentPage === 'budget') renderBudgetSummary();
+      dirty = true;
+    }
+    if(pocketTimer){
+      clearTimeout(pocketTimer); pocketTimer = null;
+      const pEl = document.getElementById("pocket-single-amount");
+      if(pEl){
+        const s = String(pEl.value || "").trim();
+        const num = parseFloat(s);
+        const rounded = r2(num);
+        if(!s || !isFinite(num) || rounded < 0.01){
+          appData.monthly.pocket = [];
+        } else {
+          appData.monthly.pocket = [{ amount: String(Math.min(99999999, rounded)), reason: "Pocket Money" }];
+        }
+        syncPocketBudgetFromMonthly();
+        if(currentPage === 'budget') renderBudgetSummary();
+      }
+      dirty = true;
+    }
+    if(dirty) save();
+  }
+
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden") flushPendingInputs();
+  });
+  window.addEventListener("pagehide", flushPendingInputs);
+
+  /* ═══════════════════════════════
+     ANDROID DETECTION & BACK BRIDGE
+  ═══════════════════════════════ */
+  const isAndroid = (typeof AndroidBridge !== 'undefined');
+
+  function syncAndroidBackIntercept(){
+    if(!isAndroid || !window.AndroidBridge || !AndroidBridge.setBackIntercept) return;
+    const overlay = document.getElementById("modalOverlay");
+    const menu = document.getElementById("dropdownMenu");
+    const modalOpen = !!(overlay && overlay.classList.contains("show"));
+    const dropOpen = !!(menu && menu.classList.contains("open"));
+    const shouldIntercept = modalOpen || dropOpen || currentPage !== 'main';
+    try{ AndroidBridge.setBackIntercept(shouldIntercept); }catch(e){}
+  }
+
+  window.onAndroidBack = function(){
+    const overlay = document.getElementById("modalOverlay");
+    if(overlay && overlay.classList.contains("show")){
+      closeModal();
+      return;
+    }
+    const menu = document.getElementById("dropdownMenu");
+    if(menu && menu.classList.contains("open")){
+      closeDropdown();
+      return;
+    }
+    if(currentPage !== 'main'){
+      switchPage('main');
+      return;
+    }
+    syncAndroidBackIntercept();
+  };
 
   /* ═══════════════════════════════
      PAGE SWITCH
   ═══════════════════════════════ */
   let currentPage = 'main';
   function switchPage(p){
+    flushPendingInputs();
     currentPage = p;
     document.querySelectorAll('.page').forEach(function(x){ x.classList.remove('active'); });
     document.querySelectorAll('.nav-item').forEach(function(x){ x.classList.remove('active'); });
@@ -1271,13 +1418,9 @@
     const snav = document.getElementById('snav-'+p);
     if(snav) snav.classList.add('active');
     updateClearLabels();
-    render();
+    syncAndroidBackIntercept();
+    renderView();
   }
-
-  /* ═══════════════════════════════
-     ANDROID DETECTION
-  ═══════════════════════════════ */
-  const isAndroid = (typeof AndroidBridge !== 'undefined');
 
   /* ═══════════════════════════════
      TOAST
@@ -1312,14 +1455,19 @@
     }
     return dateStr;
   }
-  function fmt(n){ return Number(n).toLocaleString('en-IN'); }
+  function fmt(n){
+    return r2(n).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  }
   function pluralEntries(n){ return n + (n === 1 ? ' entry' : ' entries'); }
 
   function utf8ToBase64(str){
     const bytes = new TextEncoder().encode(str);
-    let binary = "";
-    for(let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-    return btoa(binary);
+    const CHUNK = 32768;
+    const parts = [];
+    for(let i = 0; i < bytes.length; i += CHUNK){
+      parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK)));
+    }
+    return btoa(parts.join(""));
   }
   function base64ToUtf8(b64){
     const binary = atob(b64);
@@ -1338,10 +1486,14 @@
   function toggleDropdown(){
     const menu = document.getElementById('dropdownMenu');
     if(menu.classList.contains('open')) closeDropdown();
-    else menu.classList.add('open');
+    else {
+      menu.classList.add('open');
+      syncAndroidBackIntercept();
+    }
   }
   function closeDropdown(){
     document.getElementById('dropdownMenu').classList.remove('open');
+    syncAndroidBackIntercept();
   }
   document.addEventListener('click', function(e){
     const menu = document.getElementById('dropdownMenu');
@@ -1413,16 +1565,20 @@
             const close = b.cb(a,r,dt,ct);
             if(close !== false) closeModal();
           } else {
-            b.cb(sInp.value);
-            closeModal();
+            const close = b.cb(sInp.value);
+            if(close !== false) closeModal();
           }
         } else { closeModal(); }
       };
       btns.appendChild(el);
     });
     overlay.classList.add("show");
+    syncAndroidBackIntercept();
   }
-  function closeModal(){ document.getElementById("modalOverlay").classList.remove("show"); }
+  function closeModal(){
+    document.getElementById("modalOverlay").classList.remove("show");
+    syncAndroidBackIntercept();
+  }
   document.getElementById("modalOverlay").addEventListener("click", function(e){
     if(e.target === this) closeModal();
   });
@@ -1430,34 +1586,34 @@
   /* ═══════════════════════════════
      RENDER
   ═══════════════════════════════ */
-  function render(){
-    syncPocketBudgetFromMonthly();
+  function renderView(){
     if(currentPage === 'main') renderMain();
     else if(currentPage === 'budget') renderBudget();
-    else if(currentPage === 'pocket') renderPocketMoney();
-    save();
+    else if(currentPage === 'pocket'){
+      syncPocketBudgetFromMonthly();
+      renderPocketMoney();
+    }
   }
 
-  function renderMain(){
-    const cont = document.getElementById("tabs");
-    cont.innerHTML = "";
-    appData.tabs.forEach(function(t, i){
-      const d = document.createElement("button");
-      d.type = "button";
-      d.className = "tab-chip" + (i === appData.active ? " active" : "");
-      d.textContent = t.name;
-      d.onclick = function(){ appData.active = i; render(); };
-      cont.appendChild(d);
-    });
+  function render(){
+    syncPocketBudgetFromMonthly();
+    renderView();
+    return save();
+  }
 
-    document.getElementById("budget").value = currentTab().budget;
-    const total = currentTab().items.reduce(function(a,b){ return a + Number(b.amount); }, 0);
-    const budget = Number(currentTab().budget);
+  function renderMainStats(){
+    const tab = currentTab();
+    const budgetInp = document.getElementById("budget");
+    if(budgetInp && document.activeElement !== budgetInp){
+      budgetInp.value = tab.budget;
+    }
+    const total = r2(tab.items.reduce(function(a, b){ return a + safePos(b && b.amount); }, 0));
+    const budget = safePos(tab.budget);
     const statsEl = document.getElementById("stats");
 
-    if(currentTab().budget && budget > 0){
-      const rem = budget - total;
-      const pct = Math.max(0, Math.min(100, (total/budget)*100));
+    if(tab.budget && budget > 0){
+      const rem = r2(budget - total);
+      const pct = Math.max(0, Math.min(100, (total / budget) * 100));
       statsEl.innerHTML =
         '<div class="overview-figures">'+
           '<div class="overview-figure">'+
@@ -1469,7 +1625,7 @@
           '<div class="overview-figure">'+
             '<div class="overview-figure-label">'+(rem<0?'Over Budget':'Remaining')+'</div>'+
             '<div class="overview-figure-val '+(rem<0?'red':'green')+'">৳'+fmt(Math.abs(rem))+'</div>'+
-            '<div class="overview-figure-sub">'+pluralEntries(currentTab().items.length)+'</div>'+
+            '<div class="overview-figure-sub">'+pluralEntries(tab.items.length)+'</div>'+
           '</div>'+
         '</div>'+
         '<div class="progress-track"><div class="progress-fill'+(rem<0?' over':'')+'" style="width:'+pct+'%"></div></div>'+
@@ -1479,17 +1635,50 @@
         '<div class="overview-figures">'+
           '<div class="overview-figure"><div class="overview-figure-label">Total Spent</div><div class="overview-figure-val accent">৳'+fmt(total)+'</div></div>'+
           '<div class="overview-divider"></div>'+
-          '<div class="overview-figure"><div class="overview-figure-label">Entries</div><div class="overview-figure-val">'+currentTab().items.length+'</div></div>'+
+          '<div class="overview-figure"><div class="overview-figure-label">Entries</div><div class="overview-figure-val">'+tab.items.length+'</div></div>'+
         '</div>';
     }
+  }
+
+  function renderMain(){
+    const cont = document.getElementById("tabs");
+    const prevScrollLeft = cont.scrollLeft;
+    const tabFrag = document.createDocumentFragment();
+    let activeChip = null;
+    appData.tabs.forEach(function(t, i){
+      const d = document.createElement("button");
+      d.type = "button";
+      d.className = "tab-chip" + (i === appData.active ? " active" : "");
+      d.textContent = t.name;
+      d.onclick = function(){
+        if(appData.active === i) return;
+        cancelInputTimers();
+        appData.active = i;
+        scrollActiveTabIntoView = true;
+        render();
+      };
+      if(i === appData.active) activeChip = d;
+      tabFrag.appendChild(d);
+    });
+    cont.innerHTML = "";
+    cont.appendChild(tabFrag);
+    cont.scrollLeft = prevScrollLeft;
+    if(activeChip && scrollActiveTabIntoView){
+      scrollActiveTabIntoView = false;
+      activeChip.scrollIntoView({ inline: "nearest", block: "nearest" });
+    }
+
+    renderMainStats();
 
     const list = document.getElementById("list");
-    document.getElementById("entry-count").textContent = pluralEntries(currentTab().items.length);
+    const items = currentTab().items;
+    document.getElementById("entry-count").textContent = pluralEntries(items.length);
     list.innerHTML = "";
-    if(currentTab().items.length === 0){
+    if(items.length === 0){
       list.innerHTML = '<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 3h10a1 1 0 011 1v17l-3-2-2 2-2-2-2 2-3-2V4a1 1 0 011-1z"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg></div><div class="empty-text">No expenses yet.<br>Add your first one above.</div></div>';
     } else {
-      currentTab().items.forEach(function(x, i){
+      const frag = document.createDocumentFragment();
+      items.forEach(function(x, i){
         const d = document.createElement("div");
         d.className = "list-row";
         d.setAttribute("draggable","true");
@@ -1512,19 +1701,23 @@
           '</div>';
         attachDragEvents(d);
         attachTouchDragEvents(d);
-        list.appendChild(d);
+        frag.appendChild(d);
       });
+      list.appendChild(frag);
     }
   }
 
-  function renderBudget(){
-    const inc = Number(appData.monthly.income) || 0;
-    document.getElementById("monthly-income").value = appData.monthly.income;
-    const tFixed  = appData.monthly.fixed.reduce(function(a,b){ return a + Number(b.amount); }, 0);
-    const tVar    = appData.monthly.variable.reduce(function(a,b){ return a + Number(b.amount); }, 0);
-    const tPocket = appData.monthly.pocket.reduce(function(a,b){ return a + Number(b.amount); }, 0);
-    const tCost   = tFixed + tVar + tPocket;
-    const rem     = inc - tCost;
+  function renderBudgetSummary(){
+    const inc = safePos(appData.monthly.income);
+    const incInp = document.getElementById("monthly-income");
+    if(incInp && document.activeElement !== incInp){
+      incInp.value = appData.monthly.income;
+    }
+    const tFixed  = r2(appData.monthly.fixed.reduce(function(a, b){ return a + safePos(b && b.amount); }, 0));
+    const tVar    = r2(appData.monthly.variable.reduce(function(a, b){ return a + safePos(b && b.amount); }, 0));
+    const tPocket = r2(appData.monthly.pocket.reduce(function(a, b){ return a + safePos(b && b.amount); }, 0));
+    const tCost   = r2(tFixed + tVar + tPocket);
+    const rem     = r2(inc - tCost);
     const pct     = inc > 0 ? Math.max(0, Math.min(100, (tCost / inc) * 100)) : 0;
 
     document.getElementById("var-sum").textContent = '৳'+fmt(tVar);
@@ -1558,6 +1751,10 @@
         '<div class="progress-track" style="margin-top:14px;"><div class="progress-fill'+(rem<0?' over':'')+'" style="width:'+pct+'%"></div></div>'+
         '<div class="progress-meta end"><span>'+pct.toFixed(0)+'% of monthly income allocated</span></div>'
       ) : '');
+  }
+
+  function renderBudget(){
+    renderBudgetSummary();
 
     function renderBudgetList(elId, arr, type, emptyMsg){
       const el = document.getElementById(elId);
@@ -1566,6 +1763,7 @@
         el.innerHTML = '<div class="empty-state" style="padding:22px 20px;"><div class="empty-text">'+emptyMsg+'</div></div>';
         return;
       }
+      const frag = document.createDocumentFragment();
       arr.forEach(function(x, i){
         const d = document.createElement("div");
         d.className = "list-row";
@@ -1588,8 +1786,9 @@
           '</div>';
         attachDragEvents(d);
         attachTouchDragEvents(d);
-        el.appendChild(d);
+        frag.appendChild(d);
       });
+      el.appendChild(frag);
     }
 
     renderBudgetList("var-list", appData.monthly.variable, "variable", "No variable costs added.");
@@ -1608,10 +1807,8 @@
   function pmPd(s){ const p = s.split('-'); return new Date(Number(p[0]), Number(p[1])-1, Number(p[2])); }
   function pmAddD(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()+n); }
   function pmWStart(d){ return pmAddD(d, -((d.getDay()+1)%7)); }
-  function pmR2(x){ return Math.round(x*100)/100; }
-  function pmFmt(x){
-    return (Math.round(x*100)/100).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});
-  }
+  function pmR2(x){ return r2(x); }
+  function pmFmt(x){ return fmt(x); }
   function pmTodayDate(){
     const n = new Date();
     return new Date(n.getFullYear(), n.getMonth(), n.getDate());
@@ -1625,12 +1822,12 @@
   }
   function pmRateOf(k){
     const pm = appData.pocketMoney;
-    if(pm.wb && pm.wb[k] !== undefined) return pm.wb[k];
+    if(pm.wb && pm.wb[k] !== undefined) return r2(pm.wb[k]);
     const monthlyTotal = getMonthlyPocketTotal();
     if(monthlyTotal > 0 && k) return pmWeeklyFromMonthly(monthlyTotal, pmPd(k));
-    return pm.budget;
+    return r2(pm.budget);
   }
-  function pmComputeWeek(start){
+  function pmComputeWeek(start, prefilteredList){
     const sg = pmSegOf(start), s = sg.s, e = sg.e, k = pmDs(s), end = pmDs(e);
     const n = Math.round((e - s)/864e5) + 1;
     const days = [], by = {}, a = pmWStart(s);
@@ -1639,25 +1836,28 @@
       days.push(d);
       if(d >= s && d <= e) by[pmDs(d)] = 0;
     }
-    const list = appData.pocketMoney.exp.filter(function(x){ return x.d >= k && x.d <= end; });
+    const list = Array.isArray(prefilteredList)
+      ? prefilteredList
+      : appData.pocketMoney.exp.filter(function(x){ return x.d >= k && x.d <= end; });
     let spent = 0;
     const c = { Fuel: 0, Others: 0 };
     list.forEach(function(x){
-      const amt = Number(x.a) || 0;
-      by[x.d] = (by[x.d] || 0) + amt;
+      const amt = safePos(x && x.a);
+      by[x.d] = r2((by[x.d] || 0) + amt);
       spent += amt;
-      c[x.c] = (c[x.c] || 0) + amt;
+      c[x.c] = r2((c[x.c] || 0) + amt);
     });
+    spent = r2(spent);
     const rate = pmRateOf(k);
-    const b = rate * n / 7;
-    const rem = b - spent;
-    const share = rate / 7;
+    const b = r2(rate * n / 7);
+    const rem = r2(b - spent);
+    const share = r2(rate / 7);
     const td = pmTodayDate();
     const t = pmDs(td);
     const cur = (t >= k && t <= end);
     const past = (t > end);
     const left = cur ? (n - Math.round((td - s)/864e5)) : (past ? 0 : n);
-    const safe = cur ? (left ? Math.max(rem, 0)/left : 0) : (past ? 0 : b/n);
+    const safe = cur ? (left ? r2(Math.max(rem, 0)/left) : 0) : (past ? 0 : r2(b/n));
     return { k:k, end:end, s:s, e:e, n:n, days:days, by:by, list:list, spent:spent, c:c, b:b, rate:rate, rem:rem, share:share, cur:cur, past:past, left:left, safe:safe };
   }
 
@@ -1856,6 +2056,15 @@
     const mo = Number(pmSumMonth.slice(5)) - 1;
     const monthLabel = PM_FM[mo] + ' ' + y;
 
+    // Pre-bucket all pocket expenses by week start key once (O(E + W))
+    const expByWeek = Object.create(null);
+    for(let i = 0; i < allExp.length; i++){
+      const x = allExp[i];
+      const wkKey = pmDs(pmSegOf(pmPd(x.d)).s);
+      if(!expByWeek[wkKey]) expByWeek[wkKey] = [];
+      expByWeek[wkKey].push(x);
+    }
+
     // Collect weeks for current scope
     let weeks = [];
     let scopedExp = [];
@@ -1865,7 +2074,8 @@
       const last = new Date(y, mo+1, 0).getDate();
       for(let d = 1; d <= last;){
         const sg = pmSegOf(new Date(y, mo, d));
-        const wk = pmComputeWeek(sg.s);
+        const wkKey = pmDs(sg.s);
+        const wk = pmComputeWeek(sg.s, expByWeek[wkKey] || []);
         weeks.push(wk);
         totalDays += wk.n;
         d = sg.e.getDate() + 1;
@@ -1879,7 +2089,8 @@
         const last = new Date(yy, mm+1, 0).getDate();
         for(let d = 1; d <= last;){
           const sg = pmSegOf(new Date(yy, mm, d));
-          const wk = pmComputeWeek(sg.s);
+          const wkKey = pmDs(sg.s);
+          const wk = pmComputeWeek(sg.s, expByWeek[wkKey] || []);
           weeks.push(wk);
           totalDays += wk.n;
           d = sg.e.getDate() + 1;
@@ -1888,19 +2099,21 @@
       scopedExp = allExp.slice();
     }
 
-    const totalSpent = scopedExp.reduce(function(a,x){ return a + Number(x.a||0); }, 0);
-    const totalBudget = weeks.reduce(function(a,w){ return a + w.b; }, 0);
+    const totalSpent = r2(scopedExp.reduce(function(a, x){ return a + safePos(x && x.a); }, 0));
+    const totalBudget = r2(weeks.reduce(function(a, w){ return a + w.b; }, 0));
     const activeWeeks = weeks.filter(function(w){ return w.past || w.cur || w.spent > 0; });
-    const netBalance = activeWeeks.reduce(function(a,w){ return a + w.rem; }, 0);
-    const activeDays = activeWeeks.reduce(function(a,w){ return a + w.n; }, 0);
-    const avgWeek = activeWeeks.length > 0 ? (totalSpent / activeWeeks.length) : 0;
-    const avgDay = activeDays > 0 ? (totalSpent / activeDays) : 0;
+    const netBalance = r2(activeWeeks.reduce(function(a, w){ return a + w.rem; }, 0));
+    const activeDays = activeWeeks.reduce(function(a, w){ return a + w.n; }, 0);
+    const avgWeek = activeWeeks.length > 0 ? r2(totalSpent / activeWeeks.length) : 0;
+    const avgDay = activeDays > 0 ? r2(totalSpent / activeDays) : 0;
 
     let fuelAmt = 0, fuelCnt = 0, othersAmt = 0, othersCnt = 0;
     scopedExp.forEach(function(x){
-      if(x.c === 'Fuel'){ fuelAmt += Number(x.a||0); fuelCnt++; }
-      else { othersAmt += Number(x.a||0); othersCnt++; }
+      if(x.c === 'Fuel'){ fuelAmt += safePos(x && x.a); fuelCnt++; }
+      else { othersAmt += safePos(x && x.a); othersCnt++; }
     });
+    fuelAmt = r2(fuelAmt);
+    othersAmt = r2(othersAmt);
     const fuelPct = totalSpent > 0 ? (fuelAmt / totalSpent) * 100 : 0;
     const othersPct = totalSpent > 0 ? (othersAmt / totalSpent) * 100 : 0;
     const usedPct = totalBudget > 0 ? Math.max(0, Math.min(100, (totalSpent / totalBudget) * 100)) : 0;
@@ -2049,14 +2262,15 @@
       buttons: [
         { label: "Cancel", cls: "" },
         { label: "Save", cls: "primary", cb: function(newAmt, newNote, newDate, newCat){
-          const parsedAmt = parseFloat(newAmt);
-          if(!newAmt || isNaN(parsedAmt) || parsedAmt <= 0){ showToast("Please enter a valid amount"); return false; }
+          const rawAmt = parseFloat(newAmt);
+          const parsedAmt = r2(rawAmt);
+          if(!newAmt || !isFinite(rawAmt) || parsedAmt < 0.01){ showToast("Please enter a valid amount"); return false; }
           if(parsedAmt > 99999999){ showToast("Amount is too large"); return false; }
           const cleanN = String(newNote || "").trim().slice(0, 60);
           const cleanD = (newDate && /^\d{4}-\d{2}-\d{2}$/.test(newDate)) ? newDate : item.d;
           const k = pmDs(pmSegOf(pmPd(cleanD)).s);
-          if(appData.pocketMoney.wb[k] === undefined) appData.pocketMoney.wb[k] = appData.pocketMoney.budget;
-          item.a = pmR2(parsedAmt);
+          if(appData.pocketMoney.wb[k] === undefined) appData.pocketMoney.wb[k] = pmRateOf(k);
+          item.a = parsedAmt;
           item.n = cleanN;
           item.d = cleanD;
           item.c = (newCat === "Others") ? "Others" : "Fuel";
@@ -2096,8 +2310,9 @@
       const dInput = document.getElementById("expense-date");
       const dt = (dInput && dInput.value) ? dInput.value : getISODate();
       if(!a || !r){ showToast("Please enter both amount and description"); return; }
-      const num = parseFloat(a);
-      if(isNaN(num) || num <= 0){ showToast("Please enter a valid amount"); return; }
+      const rawNum = parseFloat(a);
+      const num = r2(rawNum);
+      if(!isFinite(rawNum) || num < 0.01){ showToast("Please enter a valid amount"); return; }
       if(num > 99999999){ showToast("Amount is too large"); return; }
       if(r.length > 200){ showToast("Description is too long"); return; }
       currentTab().items.push({amount:String(num), reason:r, date:dt});
@@ -2128,17 +2343,46 @@
   })();
 
   (function(){
-    let budgetTimer, incomeTimer;
-    document.getElementById("budget").addEventListener("input", function(e){
-      currentTab().budget = e.target.value;
-      clearTimeout(budgetTimer);
-      budgetTimer = setTimeout(render, 300);
-    });
-    document.getElementById("monthly-income").addEventListener("input", function(e){
-      appData.monthly.income = e.target.value;
-      clearTimeout(incomeTimer);
-      incomeTimer = setTimeout(render, 300);
-    });
+    const budgetInp = document.getElementById("budget");
+    const incomeInp = document.getElementById("monthly-income");
+    if(budgetInp){
+      budgetInp.addEventListener("input", function(e){
+        currentTab().budget = sanitizeFieldNumber(e.target.value);
+        clearTimeout(budgetTimer);
+        budgetTimer = setTimeout(function(){
+          budgetTimer = null;
+          renderMainStats();
+          save();
+        }, 300);
+      });
+      budgetInp.addEventListener("blur", function(e){
+        if(budgetTimer){ clearTimeout(budgetTimer); budgetTimer = null; }
+        const clean = sanitizeFieldNumber(e.target.value);
+        currentTab().budget = clean;
+        e.target.value = clean;
+        renderMainStats();
+        save();
+      });
+    }
+    if(incomeInp){
+      incomeInp.addEventListener("input", function(e){
+        appData.monthly.income = sanitizeFieldNumber(e.target.value);
+        clearTimeout(incomeTimer);
+        incomeTimer = setTimeout(function(){
+          incomeTimer = null;
+          renderBudgetSummary();
+          save();
+        }, 300);
+      });
+      incomeInp.addEventListener("blur", function(e){
+        if(incomeTimer){ clearTimeout(incomeTimer); incomeTimer = null; }
+        const clean = sanitizeFieldNumber(e.target.value);
+        appData.monthly.income = clean;
+        e.target.value = clean;
+        renderBudgetSummary();
+        save();
+      });
+    }
   })();
 
   /* ═══════════════════════════════
@@ -2151,8 +2395,9 @@
       const a = document.getElementById("fixed-amount").value.trim();
       const r = document.getElementById("fixed-reason").value.trim();
       if(!a || !r){ showToast("Please enter both amount and item name"); return; }
-      const num = parseFloat(a);
-      if(isNaN(num) || num <= 0){ showToast("Please enter a valid amount"); return; }
+      const rawNum = parseFloat(a);
+      const num = r2(rawNum);
+      if(!isFinite(rawNum) || num < 0.01){ showToast("Please enter a valid amount"); return; }
       if(num > 99999999){ showToast("Amount is too large"); return; }
       if(r.length > 200){ showToast("Item name is too long"); return; }
       appData.monthly.fixed.push({amount:String(num), reason:r});
@@ -2170,8 +2415,9 @@
       const a = document.getElementById("var-amount").value.trim();
       const r = document.getElementById("var-reason").value.trim();
       if(!a || !r){ showToast("Please enter both amount and reason"); return; }
-      const num = parseFloat(a);
-      if(isNaN(num) || num <= 0){ showToast("Please enter a valid amount"); return; }
+      const rawNum = parseFloat(a);
+      const num = r2(rawNum);
+      if(!isFinite(rawNum) || num < 0.01){ showToast("Please enter a valid amount"); return; }
       if(num > 99999999){ showToast("Amount is too large"); return; }
       if(r.length > 200){ showToast("Reason is too long"); return; }
       appData.monthly.variable.push({amount:String(num), reason:r, done:false});
@@ -2183,31 +2429,45 @@
   })();
 
   (function(){
-    let pocketTimer;
     const inp = document.getElementById("pocket-single-amount");
     const clr = document.getElementById("pocket-single-clear");
-    function applyPocketSingle(raw){
+    function applyPocketSingle(raw, writeBack){
       const s = String(raw || "").trim();
       const num = parseFloat(s);
-      if(!s || isNaN(num) || num <= 0){
+      const rounded = r2(num);
+      if(!s || !isFinite(num) || rounded < 0.01){
         appData.monthly.pocket = [];
+        if(writeBack && inp) inp.value = "";
       } else {
-        const clamped = Math.min(99999999, Math.round(num * 100) / 100);
+        const clamped = Math.min(99999999, rounded);
         appData.monthly.pocket = [{ amount: String(clamped), reason: "Pocket Money" }];
+        if(writeBack && inp) inp.value = String(clamped);
       }
-      render();
+      syncPocketBudgetFromMonthly();
+      renderBudgetSummary();
+      save();
     }
     if(inp){
       inp.addEventListener("input", function(e){
         clearTimeout(pocketTimer);
-        pocketTimer = setTimeout(function(){ applyPocketSingle(e.target.value); }, 250);
+        pocketTimer = setTimeout(function(){
+          pocketTimer = null;
+          applyPocketSingle(e.target.value, false);
+        }, 250);
+      });
+      inp.addEventListener("blur", function(e){
+        if(pocketTimer){ clearTimeout(pocketTimer); pocketTimer = null; }
+        applyPocketSingle(e.target.value, true);
       });
     }
     if(clr){
       clr.addEventListener("click", function(){
+        if(pocketTimer){ clearTimeout(pocketTimer); pocketTimer = null; }
         if(inp) inp.value = "";
         appData.monthly.pocket = [];
-        render();
+        syncPocketBudgetFromMonthly();
+        renderBudgetSummary();
+        save();
         showToast("Pocket money cleared");
       });
     }
@@ -2221,7 +2481,7 @@
       const sg = pmSegOf(pmWs);
       pmWs = pmSegOf(dir > 0 ? pmAddD(sg.e, 1) : pmAddD(sg.s, -1)).s;
       pmPickDay();
-      render();
+      renderPocketMoney();
     }
     document.getElementById("pm-prev").addEventListener("click", function(){ pmGo(-1); });
     document.getElementById("pm-next").addEventListener("click", function(){ pmGo(1); });
@@ -2230,7 +2490,7 @@
       pmWs = pmSegOf(td).s;
       pmSel = pmDs(td);
       pmFilterByDay = false;
-      render();
+      renderPocketMoney();
     }
     document.getElementById("pm-range").addEventListener("click", jumpToCurrentWeek);
     document.getElementById("pm-today-btn").addEventListener("click", jumpToCurrentWeek);
@@ -2243,11 +2503,11 @@
       } else {
         pmSel = clickedDay;
       }
-      render();
+      renderPocketMoney();
     });
     document.getElementById("pm-day-filter").addEventListener("click", function(){
       pmFilterByDay = !pmFilterByDay;
-      render();
+      renderPocketMoney();
     });
     document.getElementById("pm-chips").addEventListener("click", function(e){
       const btn = e.target.closest("[data-cat]");
@@ -2270,22 +2530,23 @@
       pmSel = v;
       pmWs = pmSegOf(pmPd(v)).s;
       pmFilterByDay = false;
-      render();
+      renderPocketMoney();
     });
     var _lastPmAdd = 0;
     document.getElementById("pm-add-btn").addEventListener("click", function(){
       var now = Date.now(); if(now - _lastPmAdd < 20) return; _lastPmAdd = now;
-      const a = parseFloat(document.getElementById("pm-amount").value);
-      if(!(a > 0) || !isFinite(a)){ showToast("Enter a valid amount"); document.getElementById("pm-amount").focus(); return; }
+      const rawA = parseFloat(document.getElementById("pm-amount").value);
+      const a = r2(rawA);
+      if(!isFinite(rawA) || a < 0.01){ showToast("Enter a valid amount"); document.getElementById("pm-amount").focus(); return; }
       if(a > 99999999){ showToast("Amount is too large"); return; }
       const rawD = document.getElementById("pm-date").value;
       const d = (rawD && /^\d{4}-\d{2}-\d{2}$/.test(rawD)) ? rawD : pmSel;
       const k = pmDs(pmSegOf(pmPd(d)).s);
-      if(appData.pocketMoney.wb[k] === undefined) appData.pocketMoney.wb[k] = appData.pocketMoney.budget;
+      if(appData.pocketMoney.wb[k] === undefined) appData.pocketMoney.wb[k] = pmRateOf(k);
       appData.pocketMoney.exp.push({
-        id: Date.now(),
+        id: nextPmExpId(),
         d: d,
-        a: pmR2(a),
+        a: a,
         c: pmCat,
         n: document.getElementById("pm-note").value.trim().slice(0, 60)
       });
@@ -2294,7 +2555,7 @@
       pmSel = d;
       pmWs = pmSegOf(pmPd(d)).s;
       render();
-      showToast("Added ৳"+pmFmt(pmR2(a)));
+      showToast("Added ৳"+pmFmt(a));
     });
   })();
 
@@ -2303,42 +2564,51 @@
   ═══════════════════════════════ */
   let dragSrc = null;
   let dragType = null;
+  let dragLastOver = null;
 
   function attachDragEvents(el){
     el.addEventListener("dragstart", function(e){
       dragSrc = el;
       dragType = el.getAttribute("data-type");
+      dragLastOver = null;
       setTimeout(function(){ el.classList.add("dragging"); }, 0);
       e.dataTransfer.effectAllowed = "move";
     });
     el.addEventListener("dragend", function(){
       el.classList.remove("dragging");
-      document.querySelectorAll(".list-row").forEach(function(x){ x.classList.remove("drag-over"); });
+      if(dragLastOver){ dragLastOver.classList.remove("drag-over"); dragLastOver = null; }
       dragSrc = null; dragType = null;
     });
     el.addEventListener("dragover", function(e){
       e.preventDefault();
       e.dataTransfer.dropEffect = "move";
       if(el !== dragSrc && el.getAttribute("data-type") === dragType){
-        document.querySelectorAll(".list-row").forEach(function(x){ x.classList.remove("drag-over"); });
-        el.classList.add("drag-over");
+        if(dragLastOver !== el){
+          if(dragLastOver) dragLastOver.classList.remove("drag-over");
+          el.classList.add("drag-over");
+          dragLastOver = el;
+        }
       }
     });
     el.addEventListener("dragleave", function(){
       el.classList.remove("drag-over");
+      if(dragLastOver === el) dragLastOver = null;
     });
     el.addEventListener("drop", function(e){
       e.preventDefault();
       el.classList.remove("drag-over");
+      if(dragLastOver){ dragLastOver.classList.remove("drag-over"); dragLastOver = null; }
       if(!dragSrc || el === dragSrc) return;
-      const fromIdx = parseInt(dragSrc.getAttribute("data-index"));
-      const toIdx   = parseInt(el.getAttribute("data-index"));
+      const fromIdx = parseInt(dragSrc.getAttribute("data-index"), 10);
+      const toIdx   = parseInt(el.getAttribute("data-index"), 10);
       const type    = el.getAttribute("data-type");
       if(type !== dragType) return;
       const arr = type === "fixed" ? appData.monthly.fixed : (type === "variable" ? appData.monthly.variable : (type === "pocket" ? appData.monthly.pocket : currentTab().items));
-      const moved = arr.splice(fromIdx, 1)[0];
-      arr.splice(toIdx, 0, moved);
-      render();
+      if(Number.isInteger(fromIdx) && Number.isInteger(toIdx) && fromIdx >= 0 && fromIdx < arr.length && toIdx >= 0 && toIdx < arr.length && fromIdx !== toIdx){
+        const moved = arr.splice(fromIdx, 1)[0];
+        arr.splice(toIdx, 0, moved);
+        render();
+      }
     });
   }
 
@@ -2348,30 +2618,70 @@
   let touchFromIdx  = null;
   let touchLastOver = null;
   let touchInitRect = null;
-  let touchOffsetX  = 0;
-  let touchOffsetY  = 0;
+  let touchStartX   = 0;
+  let touchStartY   = 0;
+  let touchPendingX = 0;
+  let touchPendingY = 0;
+  let touchRafId    = 0;
+
+  function updateTouchDrag(){
+    touchRafId = 0;
+    if(!touchClone) return;
+    const dx = touchPendingX - touchStartX;
+    const dy = touchPendingY - touchStartY;
+    touchClone.style.transform = "translate3d(" + dx + "px," + dy + "px,0)";
+
+    const underEl = document.elementFromPoint(touchPendingX, touchPendingY);
+    const overItem = underEl ? underEl.closest(".list-row") : null;
+    const nextOver = (overItem && overItem !== touchDragEl && overItem.getAttribute("data-type") === touchType) ? overItem : null;
+    if(nextOver !== touchLastOver){
+      if(touchLastOver) touchLastOver.classList.remove("drag-over");
+      if(nextOver) nextOver.classList.add("drag-over");
+      touchLastOver = nextOver;
+    }
+  }
+
+  function cleanupTouchDrag(){
+    if(touchRafId){ cancelAnimationFrame(touchRafId); touchRafId = 0; }
+    if(touchClone){ touchClone.remove(); touchClone = null; }
+    if(touchDragEl){ touchDragEl.classList.remove("dragging"); touchDragEl = null; }
+    if(touchLastOver){ touchLastOver.classList.remove("drag-over"); touchLastOver = null; }
+    touchType = null;
+    touchFromIdx = null;
+    touchInitRect = null;
+    touchStartX = 0;
+    touchStartY = 0;
+    touchPendingX = 0;
+    touchPendingY = 0;
+  }
+
+  window.addEventListener("blur", cleanupTouchDrag);
 
   function attachTouchDragEvents(el){
     const handle = el.querySelector(".drag-handle");
     if(!handle) return;
 
     handle.addEventListener("touchstart", function(e){
+      if(touchClone || e.touches.length !== 1) return;
       e.preventDefault();
       touchDragEl  = el;
       touchType    = el.getAttribute("data-type");
-      touchFromIdx = parseInt(el.getAttribute("data-index"));
+      touchFromIdx = parseInt(el.getAttribute("data-index"), 10);
 
       touchInitRect = el.getBoundingClientRect();
       const t0 = e.touches[0];
-      touchOffsetX = t0.clientX - touchInitRect.left;
-      touchOffsetY = t0.clientY - touchInitRect.top;
+      touchStartX = t0.clientX;
+      touchStartY = t0.clientY;
+      touchPendingX = t0.clientX;
+      touchPendingY = t0.clientY;
 
       touchClone = el.cloneNode(true);
       touchClone.style.cssText = [
         "position:fixed","z-index:9999","pointer-events:none",
         "width:"+touchInitRect.width+"px",
-        "left:"+(t0.clientX - touchOffsetX)+"px",
-        "top:"+(t0.clientY - touchOffsetY)+"px",
+        "left:"+touchInitRect.left+"px",
+        "top:"+touchInitRect.top+"px",
+        "transform:translate3d(0,0,0)","will-change:transform",
         "opacity:0.9","box-shadow:0 12px 32px rgba(0,0,0,0.5)",
         "border-radius:var(--radius-sm)","transition:none","background:var(--card)"
       ].join(";");
@@ -2380,42 +2690,39 @@
     }, {passive:false});
 
     handle.addEventListener("touchmove", function(e){
+      if(!touchClone || e.touches.length === 0) return;
       e.preventDefault();
-      if(!touchClone) return;
       const t = e.touches[0];
-      touchClone.style.left = (t.clientX - touchOffsetX) + "px";
-      touchClone.style.top  = (t.clientY - touchOffsetY) + "px";
-
-      touchClone.style.display = "none";
-      const underEl = document.elementFromPoint(t.clientX, t.clientY);
-      touchClone.style.display = "";
-
-      const overItem = underEl ? underEl.closest(".list-row") : null;
-      document.querySelectorAll(".list-row").forEach(function(x){ x.classList.remove("drag-over"); });
-      if(overItem && overItem !== touchDragEl && overItem.getAttribute("data-type") === touchType){
-        overItem.classList.add("drag-over");
-        touchLastOver = overItem;
-      } else {
-        touchLastOver = null;
+      touchPendingX = t.clientX;
+      touchPendingY = t.clientY;
+      if(!touchRafId){
+        touchRafId = requestAnimationFrame(updateTouchDrag);
       }
     }, {passive:false});
 
     handle.addEventListener("touchend", function(e){
+      if(!touchClone && !touchDragEl) return;
       e.preventDefault();
-      if(touchClone){ touchClone.remove(); touchClone = null; }
-      if(touchDragEl) touchDragEl.classList.remove("dragging");
-      document.querySelectorAll(".list-row").forEach(function(x){ x.classList.remove("drag-over"); });
+      const target = touchLastOver;
+      const dragEl = touchDragEl;
+      const fromIdx = touchFromIdx;
+      const type = touchType;
+      cleanupTouchDrag();
 
-      if(touchLastOver && touchDragEl && touchLastOver !== touchDragEl){
-        const toIdx = parseInt(touchLastOver.getAttribute("data-index"));
-        const arr = touchType === "fixed" ? appData.monthly.fixed : (touchType === "variable" ? appData.monthly.variable : (touchType === "pocket" ? appData.monthly.pocket : currentTab().items));
-        const moved = arr.splice(touchFromIdx, 1)[0];
-        arr.splice(toIdx, 0, moved);
-        render();
+      if(target && dragEl && target !== dragEl){
+        const toIdx = parseInt(target.getAttribute("data-index"), 10);
+        const arr = type === "fixed" ? appData.monthly.fixed : (type === "variable" ? appData.monthly.variable : (type === "pocket" ? appData.monthly.pocket : currentTab().items));
+        if(Number.isInteger(fromIdx) && Number.isInteger(toIdx) && fromIdx >= 0 && fromIdx < arr.length && toIdx >= 0 && toIdx < arr.length && fromIdx !== toIdx){
+          const moved = arr.splice(fromIdx, 1)[0];
+          arr.splice(toIdx, 0, moved);
+          render();
+        }
       }
-      touchDragEl = null; touchType = null; touchFromIdx = null; touchLastOver = null;
-      touchInitRect = null; touchOffsetX = 0; touchOffsetY = 0;
     }, {passive:false});
+
+    handle.addEventListener("touchcancel", function(){
+      cleanupTouchDrag();
+    }, {passive:true});
   }
 
   /* ═══════════════════════════════
@@ -2442,8 +2749,9 @@
         {label:"Cancel", cls:""},
         {label:"Save", cls:"primary", cb:function(newAmt, newRsn, newDate){
           newRsn = String(newRsn||"").trim();
-          const parsedAmt = parseFloat(newAmt);
-          if(!newAmt || !newRsn || isNaN(parsedAmt) || parsedAmt <= 0){ showToast("Please enter valid details"); return false; }
+          const rawAmt = parseFloat(newAmt);
+          const parsedAmt = r2(rawAmt);
+          if(!newAmt || !newRsn || !isFinite(rawAmt) || parsedAmt < 0.01){ showToast("Please enter valid details"); return false; }
           if(parsedAmt > 99999999){ showToast("Amount is too large"); return false; }
           if(newRsn.length > 200){ showToast("Description is too long"); return false; }
           item.amount = String(parsedAmt); item.reason = newRsn;
@@ -2472,9 +2780,12 @@
       buttons:[
         {label:"Cancel", cls:""},
         {label:"Create", cls:"primary", cb:function(val){
-          val = (val||"").trim(); if(!val){ showToast("Please enter a name"); return; }
+          val = (val||"").trim(); if(!val){ showToast("Please enter a name"); return false; }
+          cancelInputTimers();
           appData.tabs.push({name:val, budget:"", items:[]});
-          appData.active = appData.tabs.length - 1; render();
+          appData.active = appData.tabs.length - 1;
+          scrollActiveTabIntoView = true;
+          render();
         }}
       ]
     });
@@ -2486,7 +2797,7 @@
       buttons:[
         {label:"Cancel", cls:""},
         {label:"Rename", cls:"primary", cb:function(val){
-          val = (val||"").trim(); if(!val){ showToast("Please enter a name"); return; }
+          val = (val||"").trim(); if(!val){ showToast("Please enter a name"); return false; }
           currentTab().name = val; render();
         }}
       ]
@@ -2500,8 +2811,10 @@
       buttons:[
         {label:"Cancel", cls:""},
         {label:"Delete", cls:"danger-btn", cb:function(){
+          cancelInputTimers();
           appData.tabs.splice(appData.active, 1);
           if(appData.active >= appData.tabs.length) appData.active = appData.tabs.length - 1;
+          scrollActiveTabIntoView = true;
           render();
         }}
       ]
@@ -2526,6 +2839,7 @@
         buttons:[
           {label:"Cancel", cls:""},
           {label:"Clear Budget", cls:"danger-btn", cb:function(){
+            cancelInputTimers();
             appData.monthly = {income:"", fixed:[], variable:[], pocket:[]};
             render(); showToast("Budget data cleared");
           }}
@@ -2553,6 +2867,7 @@
         buttons:[
           {label:"Cancel", cls:""},
           {label:"Clear Tab", cls:"danger-btn", cb:function(){
+            cancelInputTimers();
             currentTab().items = [];
             currentTab().budget = "";
             render(); showToast('"'+tabName+'" cleared');
@@ -2601,6 +2916,7 @@
       buttons:[
         {label:"Cancel", cls:""},
         {label:"Reset All", cls:"danger-btn", cb:function(){
+          cancelInputTimers();
           appData = {
             tabs:[{name:"Main Budget", budget:"", items:[]}],
             active:0,
@@ -2669,8 +2985,13 @@
         const blob = new Blob([json], {type:"application/json"});
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
         if(isIOS && typeof File !== "undefined" && navigator.canShare){
-          const file = new File([blob], filename, {type:"application/json"});
-          if(navigator.canShare({files:[file]})){
+          let canShareFiles = false;
+          let file = null;
+          try{
+            file = new File([blob], filename, {type:"application/json"});
+            canShareFiles = !!navigator.canShare({files:[file]});
+          } catch(_shareErr){ canShareFiles = false; }
+          if(canShareFiles && file){
             navigator.share({files:[file], title:filename}).then(()=>{
               markBackupDone(); showToast("Backup successful ✓");
             }).catch((err)=>{
@@ -2679,7 +3000,7 @@
               const a = document.createElement("a");
               a.href = url; a.download = filename;
               document.body.appendChild(a); a.click(); document.body.removeChild(a);
-              setTimeout(()=>URL.revokeObjectURL(url), 1000);
+              setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
               markBackupDone(); showToast("Backup successful ✓");
             });
             return;
@@ -2689,7 +3010,7 @@
         const a = document.createElement("a");
         a.href = url; a.download = filename;
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        setTimeout(()=>URL.revokeObjectURL(url), 1000);
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
         markBackupDone();
         showToast("Backup successful ✓");
       }
@@ -2699,19 +3020,51 @@
   document.getElementById("exportBtn2").addEventListener("click", doBackup);
 
   function validateBackupSchema(obj){
-    if(!obj || typeof obj !== 'object') return "File is not in a valid format";
-    if(typeof obj.schema !== 'number') return "Missing backup schema information";
+    if(!obj || typeof obj !== 'object' || Array.isArray(obj)) return "File is not in a valid format";
+    if(typeof obj.schema !== 'number' || !Number.isInteger(obj.schema) || obj.schema < 1) return "Missing or invalid backup schema information";
     if(obj.schema > BACKUP_SCHEMA) return "This backup was made by a newer version of the app (schema "+obj.schema+")";
-    if(!obj.data || typeof obj.data !== 'object') return "Missing backup data";
-    if(!obj.data.appData || typeof obj.data.appData !== 'object') return "Missing app data";
+    if(!obj.data || typeof obj.data !== 'object' || Array.isArray(obj.data)) return "Missing backup data";
+    if(!obj.data.appData || typeof obj.data.appData !== 'object' || Array.isArray(obj.data.appData)) return "Missing app data";
     if(!Array.isArray(obj.data.appData.tabs)) return "Tabs data is missing or invalid";
+    if(obj.data.appData.tabs.length > 100) return "Too many tabs in backup";
+    let totalTabItems = 0;
+    for(let i = 0; i < obj.data.appData.tabs.length; i++){
+      const t = obj.data.appData.tabs[i];
+      if(t && typeof t === 'object' && !Array.isArray(t) && Array.isArray(t.items)){
+        totalTabItems += t.items.length;
+        if(totalTabItems > 10000) return "Too many expense entries in backup";
+      }
+    }
+    const m = obj.data.appData.monthly;
+    if(m && typeof m === 'object' && !Array.isArray(m)){
+      if(Array.isArray(m.fixed) && m.fixed.length > 1000) return "Too many fixed cost entries in backup";
+      if(Array.isArray(m.variable) && m.variable.length > 1000) return "Too many variable cost entries in backup";
+      if(Array.isArray(m.pocket) && m.pocket.length > 1000) return "Too many pocket entries in backup";
+    }
+    const pm = obj.data.appData.pocketMoney;
+    if(pm && typeof pm === 'object' && !Array.isArray(pm)){
+      if(Array.isArray(pm.exp) && pm.exp.length > 10000) return "Too many pocket money entries in backup";
+      if(pm.wb && typeof pm.wb === 'object' && !Array.isArray(pm.wb) && Object.keys(pm.wb).length > 1000) return "Too many weekly budget records in backup";
+    }
     return null;
   }
 
   function cleanAmount(v){
-    if(v === undefined || v === null) return "";
-    const s = String(v).trim();
-    return /^\d{1,8}(\.\d{1,2})?$/.test(s) ? s : "";
+    if(v === undefined || v === null || typeof v === 'boolean') return "";
+    let n;
+    if(typeof v === 'number'){
+      n = v;
+    } else if(typeof v === 'string'){
+      const s = v.trim();
+      if(!s || !/^(\d+(\.\d*)?|\.\d+)$/.test(s)) return "";
+      n = Number(s);
+    } else {
+      return "";
+    }
+    if(!isFinite(n) || n < 0 || n > 99999999) return "";
+    const rounded = r2(n);
+    if(rounded < 0 || rounded > 99999999) return "";
+    return String(rounded);
   }
   function cleanText(v, max){
     return typeof v === "string" ? v.slice(0, max) : "";
@@ -2725,16 +3078,19 @@
     return v;
   }
   function cleanRows(list){
-    return (Array.isArray(list) ? list : []).map(function(r){
-      r = (r && typeof r === 'object') ? r : {};
+    return (Array.isArray(list) ? list : []).filter(function(r){
+      return r && typeof r === 'object' && !Array.isArray(r);
+    }).map(function(r){
       return { amount: cleanAmount(r.amount), reason: cleanText(r.reason, 200) };
     });
   }
   function sanitizeAppData(raw){
-    const tabs = (Array.isArray(raw.tabs) ? raw.tabs : []).map(function(t){
-      t = (t && typeof t === 'object') ? t : {};
-      const items = (Array.isArray(t.items) ? t.items : []).map(function(x){
-        x = (x && typeof x === 'object') ? x : {};
+    const tabs = (Array.isArray(raw.tabs) ? raw.tabs : []).filter(function(t){
+      return t && typeof t === 'object' && !Array.isArray(t);
+    }).map(function(t){
+      const items = (Array.isArray(t.items) ? t.items : []).filter(function(x){
+        return x && typeof x === 'object' && !Array.isArray(x);
+      }).map(function(x){
         return {
           amount: cleanAmount(x.amount),
           reason: cleanText(x.reason, 200),
@@ -2748,30 +3104,41 @@
     let active = Number(raw.active);
     if(!isFinite(active) || Math.floor(active) !== active || active < 0 || active >= tabs.length) active = 0;
 
-    const m = (raw.monthly && typeof raw.monthly === 'object') ? raw.monthly : {};
-    const rawVar = Array.isArray(m.variable) ? m.variable : [];
-    const variable = cleanRows(rawVar).map(function(r, i){
-      r.done = !!(rawVar[i] && typeof rawVar[i] === 'object' && rawVar[i].done);
-      return r;
+    const m = (raw.monthly && typeof raw.monthly === 'object' && !Array.isArray(raw.monthly)) ? raw.monthly : {};
+    const rawVar = (Array.isArray(m.variable) ? m.variable : []).filter(function(r){
+      return r && typeof r === 'object' && !Array.isArray(r);
     });
-    const pmRaw = (raw.pocketMoney && typeof raw.pocketMoney === 'object') ? raw.pocketMoney : {};
-    const pmBudgetNum = Number(cleanAmount(pmRaw.budget));
-    const pmBudget = (isFinite(pmBudgetNum) && pmBudgetNum >= 0) ? pmBudgetNum : 0;
+    const variable = rawVar.map(function(r){
+      return { amount: cleanAmount(r.amount), reason: cleanText(r.reason, 200), done: !!r.done };
+    });
+    const pmRaw = (raw.pocketMoney && typeof raw.pocketMoney === 'object' && !Array.isArray(raw.pocketMoney)) ? raw.pocketMoney : {};
+    const pmBudgetStr = cleanAmount(pmRaw.budget);
+    const pmBudget = pmBudgetStr ? r2(Number(pmBudgetStr)) : 0;
     const pmWb = {};
-    if(pmRaw.wb && typeof pmRaw.wb === 'object'){
+    if(pmRaw.wb && typeof pmRaw.wb === 'object' && !Array.isArray(pmRaw.wb)){
       Object.keys(pmRaw.wb).forEach(function(k){
         const cd = cleanDate(k);
-        const cv = Number(cleanAmount(pmRaw.wb[k]));
-        if(cd && isFinite(cv) && cv >= 0) pmWb[cd] = cv;
+        const cvStr = cleanAmount(pmRaw.wb[k]);
+        if(cd && cvStr !== "") pmWb[cd] = r2(Number(cvStr));
       });
     }
-    const pmExp = (Array.isArray(pmRaw.exp) ? pmRaw.exp : []).map(function(x, idx){
-      x = (x && typeof x === 'object') ? x : {};
+    const usedIds = new Set();
+    let fallbackId = Date.now();
+    const pmExp = (Array.isArray(pmRaw.exp) ? pmRaw.exp : []).map(function(x){
+      if(!x || typeof x !== 'object' || Array.isArray(x)) return null;
       const d = cleanDate(x.d);
-      const a = Number(cleanAmount(x.a));
-      if(!d || !isFinite(a) || a <= 0) return null;
+      const aStr = cleanAmount(x.a);
+      const a = aStr ? r2(Number(aStr)) : 0;
+      if(!d || a < 0.01) return null;
+      let id = (typeof x.id === 'number' && isFinite(x.id) && !usedIds.has(x.id)) ? x.id : 0;
+      if(!id){
+        while(usedIds.has(fallbackId)) fallbackId++;
+        id = fallbackId++;
+      }
+      usedIds.add(id);
+      if(id > _lastPmId) _lastPmId = id;
       return {
-        id: (typeof x.id === 'number' && isFinite(x.id)) ? x.id : (Date.now() + idx),
+        id: id,
         d: d,
         a: a,
         c: x.c === 'Fuel' ? 'Fuel' : 'Others',
@@ -2780,10 +3147,9 @@
     }).filter(Boolean);
 
     const restoredPocketRaw = cleanRows(m.pocket);
-    const restoredPocketTotal = Math.round(restoredPocketRaw.reduce(function(sum, r){
-      const v = Number(r.amount);
-      return sum + (isFinite(v) && v > 0 ? v : 0);
-    }, 0) * 100) / 100;
+    const restoredPocketTotal = r2(restoredPocketRaw.reduce(function(sum, r){
+      return sum + safePos(r.amount);
+    }, 0));
     const restoredPocket = restoredPocketTotal > 0 ? [{ amount: String(restoredPocketTotal), reason: "Pocket Money" }] : [];
 
     return {
@@ -2796,7 +3162,7 @@
         pocket: restoredPocket
       },
       pocketMoney: {
-        budget: restoredPocketTotal > 0 ? Math.round(restoredPocketTotal * 100) / 100 : pmBudget,
+        budget: restoredPocketTotal > 0 ? pmWeeklyFromMonthly(restoredPocketTotal) : pmBudget,
         wb: pmWb,
         exp: pmExp
       }
@@ -2804,6 +3170,10 @@
   }
 
   function parseAndRestore(jsonText){
+    if(typeof jsonText !== 'string' || jsonText.length > 5 * 1024 * 1024){
+      showToast("Backup file is too large (max 5 MB)");
+      return;
+    }
     let obj;
     try{ obj = JSON.parse(jsonText); }
     catch(e){ showToast("Invalid or corrupted JSON file"); return; }
@@ -2816,9 +3186,18 @@
         {label:"Cancel", cls:""},
         {label:"Restore", cls:"danger-btn", cb:function(){
           try{
+            const prevAppData = appData;
             const restored = sanitizeAppData(obj.data.appData);
+            cancelInputTimers();
             appData = restored;
-            save();
+            syncPocketBudgetFromMonthly();
+            if(!save()){
+              appData = prevAppData;
+              showToast("Restore failed: storage is full or unavailable");
+              return;
+            }
+            pmFilterByDay = false;
+            scrollActiveTabIntoView = true;
 
             if(obj.data.theme === "light"){
               document.documentElement.classList.add("light");
@@ -2828,7 +3207,6 @@
               safeSetStorage("xpns_theme","dark");
             }
             applyTheme();
-            currentPage = 'main';
             switchPage('main');
             showToast("Restore successful ✓");
           } catch(e){ showToast("Restore failed: "+e.message); }
@@ -2855,6 +3233,7 @@
     const f = e.target.files && e.target.files[0]; if(!f) return;
     const ext = f.name.split('.').pop().toLowerCase();
     if(ext !== 'json'){ showToast("Only .json files can be restored"); e.target.value = ""; return; }
+    if(f.size > 5 * 1024 * 1024){ showToast("Backup file is too large (max 5 MB)"); e.target.value = ""; return; }
     const r = new FileReader();
     r.onload = function(ev){ parseAndRestore(ev.target.result); };
     r.readAsText(f);
@@ -2951,8 +3330,9 @@
     const dInput = document.getElementById("expense-date");
     if(dInput && !dInput.value) dInput.value = getISODate();
   })();
-  render();
+  renderView();
   updateClearLabels();
+  syncAndroidBackIntercept();
   setTimeout(checkBackupReminder, 600);
 </script>
 
@@ -2966,7 +3346,7 @@
     }
     #pwa-install-close:active { background: rgba(255,255,255,0.14) !important; }
   </style>
-  <div id="pwa-install-wrap" style="display:none;position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483647;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;pointer-events:none;flex-direction:column;align-items:center;gap:6px;max-width:calc(100vw - 24px);">
+  <div id="pwa-install-wrap" style="display:none;position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:250;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;pointer-events:none;flex-direction:column;align-items:center;gap:6px;max-width:calc(100vw - 24px);">
     <div id="pwa-ios-tip" style="display:none;pointer-events:auto;background:rgba(17,24,39,0.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#F9FAFB;border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:7px 10px;font-size:11.5px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,0.32);align-items:center;gap:6px;white-space:nowrap;">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0;" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
       <span id="pwa-tip-text">Tap <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong></span>

@@ -38,8 +38,14 @@ Safwan Exp keeps your daily spending, weekly pocket money, and monthly budget in
 - **Monthly Budget Planner** — Set monthly income and organize **fixed** and **variable** costs with live balance calculation.
 - **Drag to Reorder** — Reorder expenses and budget items effortlessly.
 - **JSON Backup & Restore** — Export all data to a single `.json` file via the system file picker and restore safely with full input validation.
-- **Light & Dark Themes** — Remembered across launches, with responsive phone and desktop layouts.
+- **Light & Dark Themes** — Zero-flash startup theme restoration across launches, with responsive phone and desktop layouts.
 - **100% Offline & Private** — Zero network permissions; data never leaves your device.
+
+## 🚀 What's New in v1.5.2
+
+- **Native Android Stability & Predictive Back** — Off-main-thread SAF backup/restore with 5 MB restore cap, double-picker guard, clean WebView teardown, and native Android 17 (API 37) predictive back support via `setBackIntercept`.
+- **Precision & Data Safety** — Exact 2-decimal rounding across all totals, remainders, and inputs (eliminating floating-point drift), hoisted/flushed input debouncing, hardened backup schema & size validation, monotonic Pocket Money entry IDs, and week-rate freezing accuracy.
+- **Smoother UI & PWA Polish** — GPU-composited drag-to-reorder & progress shimmer, split stats/summary updates without list teardown, `DocumentFragment` + `content-visibility: auto` list rendering, zero-FOUC theme startup, non-blocking web fonts, safe-area inset polish, and hardened offline Service Worker (`v1.5.4`).
 
 ## 📲 Install
 
