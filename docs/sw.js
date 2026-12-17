@@ -1,4 +1,16 @@
-const CACHE_NAME = 'safwanexp-pwa-v1.5.2';
+/**
+ * Safwan Exp — PWA Service Worker
+ *
+ * Caching strategy:
+ * - Pre-caches the self-contained SPA shell and icons on `install`, activating immediately.
+ * - Navigation requests: Network-First with offline fallback to cached `./index.html`.
+ * - Static assets: Cache-First with background cache fill on cache miss.
+ *
+ * Maintenance invariant:
+ * Always bump `CACHE_NAME` whenever any file in `docs/` changes so returning PWA
+ * users receive the updated bundle immediately.
+ */
+const CACHE_NAME = 'safwanexp-pwa-v1.5.3';
 const ASSETS = [
   './',
   './index.html',

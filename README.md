@@ -66,6 +66,8 @@ cd SafwanExp
 
 Output APK: `app/build/outputs/apk/debug/app-debug.apk`
 
+> **For Developers & AI Agents:** See [`AGENTS.md`](./AGENTS.md) for the complete architecture map, `assets/ ↔ docs/` PWA mirroring rules, unified `SafwanApps` release signing workflow, and verification checklist.
+
 ## 📄 License
 
 [MIT](LICENSE)

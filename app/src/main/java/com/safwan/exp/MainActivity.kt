@@ -28,7 +28,14 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 
 /**
- * Safwan Exp - Expense Tracker WebView wrapper.
+ * Safwan Exp — Single-activity Android WebView host (Kotlin, minSdk 24, targetSdk 37).
+ *
+ * Architecture & Invariants:
+ * - 100% offline, zero runtime permissions (not even INTERNET).
+ * - Hosts the single-file SPA `file:///android_asset/index.html` (mirrored to `docs/index.html`
+ *   for the GitHub Pages PWA). See `AGENTS.md` for mirroring, signing, and release rules.
+ * - Exposes `window.AndroidBridge` (`saveFile`, `openFilePicker`, `setStatusBarStyle`) for
+ *   zero-permission SAF JSON backup/restore and dynamic light/dark system bar tinting.
  *
  * FIX NOTE (Backup bug):
  * Backups used to be written straight to the public Downloads folder via
