@@ -302,6 +302,16 @@
     }
     .field input:focus{border-color:var(--accent);background:var(--card);box-shadow:0 0 0 3px var(--accent-soft);}
     .field input::placeholder{color:var(--text3);}
+    .date-input-row{display:flex;align-items:center;gap:6px;width:100%;}
+    .date-input-row input[type="date"]{flex:1;min-width:0;margin-bottom:0;}
+    .date-clear-btn{
+      background:var(--card2);border:1.4px solid var(--border);color:var(--text3);
+      width:42px;height:42px;border-radius:var(--radius-sm);flex-shrink:0;
+      display:none;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;
+    }
+    .date-clear-btn.show{display:flex;}
+    .date-clear-btn:hover,.date-clear-btn:active{border-color:var(--red);color:var(--red);background:var(--red-soft);}
+    .date-clear-btn svg{width:14px;height:14px;}
     .add-btn{
       width:100%;height:44px;border:none;border-radius:var(--radius-sm);
       background:linear-gradient(135deg, var(--accent), var(--accent2));color:#04140d;
@@ -738,17 +748,17 @@
       </div>
     </div>
     <nav class="sidebar-nav">
-      <div class="sidebar-nav-item active" id="snav-main" onclick="switchPage('main')">
+      <div class="sidebar-nav-item active" id="snav-pocket" onclick="switchPage('pocket')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+        Pocket Money
+      </div>
+      <div class="sidebar-nav-item" id="snav-main" onclick="switchPage('main')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
         Expense Tracker
       </div>
       <div class="sidebar-nav-item" id="snav-budget" onclick="switchPage('budget')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
         Monthly Budget
-      </div>
-      <div class="sidebar-nav-item" id="snav-pocket" onclick="switchPage('pocket')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
-        Pocket Money
       </div>
     </nav>
     <div class="sidebar-actions">
@@ -823,7 +833,7 @@
     <div class="content-area">
 
       <!-- ══ PAGE: MAIN ══ -->
-      <div class="page active" id="page-main">
+      <div class="page" id="page-main">
 
         <div class="tab-row" id="tabs"></div>
         <div class="tab-actions">
@@ -872,8 +882,13 @@
           </div>
           <div class="form-row single">
             <div class="field">
-              <label>Date</label>
-              <input id="expense-date" type="date">
+              <label for="expense-date">Date (Optional)</label>
+              <div class="date-input-row">
+                <input id="expense-date" type="date">
+                <button type="button" class="date-clear-btn" id="expense-date-clear" title="Clear date" aria-label="Clear date">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
             </div>
           </div>
           <button class="add-btn" id="addExpenseBtn">
@@ -991,7 +1006,7 @@
       </div>
 
       <!-- ══ PAGE: POCKET MONEY (REDESIGNED) ══ -->
-      <div class="page" id="page-pocket">
+      <div class="page active" id="page-pocket">
 
         <div class="tab-row">
           <button type="button" class="tab-chip active" id="pm-subtab-week" onclick="switchPocketSubTab('week')">This Week</button>
@@ -1097,17 +1112,17 @@
 
 <!-- BOTTOM NAV (mobile) -->
 <nav class="bottom-nav">
-  <div class="nav-item active" id="nav-main" onclick="switchPage('main')">
+  <div class="nav-item active" id="nav-pocket" onclick="switchPage('pocket')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+    Pocket Money
+  </div>
+  <div class="nav-item" id="nav-main" onclick="switchPage('main')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
     Tracker
   </div>
   <div class="nav-item" id="nav-budget" onclick="switchPage('budget')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
     Budget
-  </div>
-  <div class="nav-item" id="nav-pocket" onclick="switchPage('pocket')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
-    Pocket Money
   </div>
 </nav>
 
@@ -1125,8 +1140,13 @@
         <label id="editReasonLabel">Description</label>
         <input class="modal-input" id="editReason" type="text" maxlength="200">
         <div id="editDateWrap" style="display:none;">
-          <label>Date</label>
-          <input class="modal-input" id="editDate" type="date">
+          <label id="editDateLabel" for="editDate">Date</label>
+          <div class="date-input-row" style="margin-bottom:10px;">
+            <input class="modal-input" id="editDate" type="date">
+            <button type="button" class="date-clear-btn" id="edit-date-clear" title="Clear date" aria-label="Clear date">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
         </div>
         <div id="editCatWrap" style="display:none;">
           <label>Category</label>
@@ -1198,14 +1218,15 @@
     const wb = {};
     if(o.wb && typeof o.wb === 'object' && !Array.isArray(o.wb)){
       Object.keys(o.wb).forEach(function(k){
+        const cd = cleanDate(k);
         const v = Number(o.wb[k]);
-        if(/^\d{4}-\d{2}-\d{2}$/.test(k) && isFinite(v) && v >= 0) wb[k] = r2(v);
+        if(cd && isFinite(v) && v >= 0) wb[cd] = r2(v);
       });
     }
     const usedIds = new Set();
     let fallbackId = Date.now();
     const exp = (Array.isArray(o.exp) ? o.exp : []).filter(function(x){
-      return x && typeof x === 'object' && !Array.isArray(x) && Number(x.a) > 0 && isFinite(Number(x.a)) && typeof x.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.d);
+      return x && typeof x === 'object' && !Array.isArray(x) && Number(x.a) > 0 && isFinite(Number(x.a)) && !!cleanDate(x.d);
     }).map(function(x){
       let id = (typeof x.id === 'number' && isFinite(x.id) && !usedIds.has(x.id)) ? x.id : 0;
       if(!id){
@@ -1373,13 +1394,18 @@
   ═══════════════════════════════ */
   const isAndroid = (typeof AndroidBridge !== 'undefined');
 
+  const DEFAULT_PAGE = 'pocket';
+  let currentPage = DEFAULT_PAGE;
+  let pmSubTab = 'week';
+
   function syncAndroidBackIntercept(){
     if(!isAndroid || !window.AndroidBridge || !AndroidBridge.setBackIntercept) return;
     const overlay = document.getElementById("modalOverlay");
     const menu = document.getElementById("dropdownMenu");
     const modalOpen = !!(overlay && overlay.classList.contains("show"));
     const dropOpen = !!(menu && menu.classList.contains("open"));
-    const shouldIntercept = modalOpen || dropOpen || currentPage !== 'main';
+    const onSubTab = (currentPage === 'pocket' && pmSubTab !== 'week');
+    const shouldIntercept = modalOpen || dropOpen || currentPage !== DEFAULT_PAGE || onSubTab;
     try{ AndroidBridge.setBackIntercept(shouldIntercept); }catch(e){}
   }
 
@@ -1394,8 +1420,12 @@
       closeDropdown();
       return;
     }
-    if(currentPage !== 'main'){
-      switchPage('main');
+    if(currentPage !== DEFAULT_PAGE){
+      switchPage(DEFAULT_PAGE);
+      return;
+    }
+    if(pmSubTab !== 'week'){
+      switchPocketSubTab('week');
       return;
     }
     syncAndroidBackIntercept();
@@ -1404,7 +1434,6 @@
   /* ═══════════════════════════════
      PAGE SWITCH
   ═══════════════════════════════ */
-  let currentPage = 'main';
   function switchPage(p){
     flushPendingInputs();
     currentPage = p;
@@ -1445,7 +1474,7 @@
     return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0')+"-"+String(d.getDate()).padStart(2,'0');
   }
   function formatDisplayDate(dateStr){
-    if(!dateStr) return "-";
+    if(!dateStr) return "";
     if(/^\d{4}-\d{2}-\d{2}$/.test(dateStr)){
       const p = dateStr.split("-");
       const d = new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
@@ -1453,7 +1482,7 @@
         return String(d.getDate()).padStart(2,'0') + " " + d.toLocaleString('en-US',{month:'short'});
       }
     }
-    return dateStr;
+    return String(dateStr).trim();
   }
   function fmt(n){
     return r2(n).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -1522,11 +1551,18 @@
       document.getElementById("editReason").setAttribute("maxlength", opts.maxReasonLen || "200");
       const dateWrap = document.getElementById("editDateWrap");
       const dateInp = document.getElementById("editDate");
+      const dateLbl = document.getElementById("editDateLabel");
+      const dateClr = document.getElementById("edit-date-clear");
       if(opts.showDate){
         dateWrap.style.display="block";
-        dateInp.value = opts.editValDate || getISODate();
+        if(dateLbl) dateLbl.textContent = opts.dateOptional ? "Date (Optional)" : "Date";
+        dateInp.dataset.optional = opts.dateOptional ? "1" : "0";
+        dateInp.value = opts.dateOptional ? (opts.editValDate || "") : (opts.editValDate || getISODate());
+        if(dateClr) dateClr.classList.toggle("show", !!opts.dateOptional && !!dateInp.value);
       } else {
         dateWrap.style.display="none";
+        dateInp.dataset.optional = "0";
+        if(dateClr) dateClr.classList.remove("show");
       }
       const catWrap = document.getElementById("editCatWrap");
       if(catWrap){
@@ -1684,6 +1720,21 @@
         d.setAttribute("draggable","true");
         d.setAttribute("data-type","main");
         d.setAttribute("data-index", i);
+        const dateLabel = formatDisplayDate(x && x.date ? String(x.date).trim() : "");
+        const bottomHtml = dateLabel
+          ? '<div class="list-row-bottom">'+
+              '<span class="list-row-date">'+escHtml(dateLabel)+'</span>'+
+              '<div class="list-row-actions">'+
+                '<button class="icon-btn" title="Edit" onclick="editRow(\'main\','+i+')">'+ICON_EDIT+'</button>'+
+                '<button class="icon-btn del" title="Delete" onclick="delRow(\'main\','+i+')">'+ICON_TRASH+'</button>'+
+              '</div>'+
+            '</div>'
+          : '<div class="list-row-bottom list-row-bottom-end">'+
+              '<div class="list-row-actions">'+
+                '<button class="icon-btn" title="Edit" onclick="editRow(\'main\','+i+')">'+ICON_EDIT+'</button>'+
+                '<button class="icon-btn del" title="Delete" onclick="delRow(\'main\','+i+')">'+ICON_TRASH+'</button>'+
+              '</div>'+
+            '</div>';
         d.innerHTML =
           '<div class="drag-handle" title="Drag to reorder">'+ICON_DRAG+'</div>'+
           '<div class="list-row-body">'+
@@ -1691,13 +1742,7 @@
               '<div class="list-row-title"><span class="list-row-index">'+(i+1)+'</span><span class="list-row-title-text">'+escHtml(x.reason)+'</span></div>'+
               '<div class="list-row-amount">৳'+fmt(x.amount)+'</div>'+
             '</div>'+
-            '<div class="list-row-bottom">'+
-              '<span class="list-row-date">'+escHtml(formatDisplayDate(x.date))+'</span>'+
-              '<div class="list-row-actions">'+
-                '<button class="icon-btn" title="Edit" onclick="editRow(\'main\','+i+')">'+ICON_EDIT+'</button>'+
-                '<button class="icon-btn del" title="Delete" onclick="delRow(\'main\','+i+')">'+ICON_TRASH+'</button>'+
-              '</div>'+
-            '</div>'+
+            bottomHtml+
           '</div>';
         attachDragEvents(d);
         attachTouchDragEvents(d);
@@ -1864,7 +1909,6 @@
   let pmWs = pmSegOf(pmTodayDate()).s;
   let pmSel = pmDs(pmTodayDate());
   let pmCat = 'Others';
-  let pmSubTab = 'week';
   let pmFilterByDay = false;
   let pmSumScope = 'month';
   let pmSumMonth = pmDs(pmTodayDate()).slice(0,7);
@@ -1882,6 +1926,7 @@
     document.getElementById('pm-subtab-summary').classList.toggle('active', sub === 'summary');
     document.getElementById('pm-view-week').style.display = (sub === 'week') ? 'block' : 'none';
     document.getElementById('pm-view-summary').style.display = (sub === 'summary') ? 'block' : 'none';
+    syncAndroidBackIntercept();
     renderPocketMoney();
   }
 
@@ -2267,7 +2312,7 @@
           if(!newAmt || !isFinite(rawAmt) || parsedAmt < 0.01){ showToast("Please enter a valid amount"); return false; }
           if(parsedAmt > 99999999){ showToast("Amount is too large"); return false; }
           const cleanN = String(newNote || "").trim().slice(0, 60);
-          const cleanD = (newDate && /^\d{4}-\d{2}-\d{2}$/.test(newDate)) ? newDate : item.d;
+          const cleanD = cleanDate(newDate) || item.d;
           const k = pmDs(pmSegOf(pmPd(cleanD)).s);
           if(appData.pocketMoney.wb[k] === undefined) appData.pocketMoney.wb[k] = pmRateOf(k);
           item.a = parsedAmt;
@@ -2302,13 +2347,45 @@
      EVENTS: ADD EXPENSE
   ═══════════════════════════════ */
   (function(){
+    const dInput = document.getElementById("expense-date");
+    const dClear = document.getElementById("expense-date-clear");
+    function syncExpDateClear(){
+      if(dClear && dInput) dClear.classList.toggle("show", !!dInput.value);
+    }
+    if(dInput){
+      dInput.addEventListener("input", syncExpDateClear);
+      dInput.addEventListener("change", syncExpDateClear);
+    }
+    if(dClear){
+      dClear.addEventListener("click", function(){
+        if(dInput) dInput.value = "";
+        syncExpDateClear();
+      });
+    }
+    const editDateInp = document.getElementById("editDate");
+    const editDateClr = document.getElementById("edit-date-clear");
+    function syncEditDateClear(){
+      if(editDateClr && editDateInp){
+        editDateClr.classList.toggle("show", editDateInp.dataset.optional === "1" && !!editDateInp.value);
+      }
+    }
+    if(editDateInp){
+      editDateInp.addEventListener("input", syncEditDateClear);
+      editDateInp.addEventListener("change", syncEditDateClear);
+    }
+    if(editDateClr){
+      editDateClr.addEventListener("click", function(){
+        if(editDateInp) editDateInp.value = "";
+        syncEditDateClear();
+      });
+    }
+
     var _lastAdd = 0;
     document.getElementById("addExpenseBtn").addEventListener("click", function(){
       var now = Date.now(); if(now - _lastAdd < 20) return; _lastAdd = now;
       const a = document.getElementById("amount").value.trim();
       const r = document.getElementById("reason").value.trim();
-      const dInput = document.getElementById("expense-date");
-      const dt = (dInput && dInput.value) ? dInput.value : getISODate();
+      const dt = cleanDate(dInput ? dInput.value : "");
       if(!a || !r){ showToast("Please enter both amount and description"); return; }
       const rawNum = parseFloat(a);
       const num = r2(rawNum);
@@ -2318,7 +2395,8 @@
       currentTab().items.push({amount:String(num), reason:r, date:dt});
       document.getElementById("amount").value = "";
       document.getElementById("reason").value = "";
-      if(dInput) dInput.value = getISODate();
+      if(dInput) dInput.value = "";
+      syncExpDateClear();
       render();
       showToast("Added ৳"+fmt(num));
     });
@@ -2525,8 +2603,8 @@
       });
     });
     document.getElementById("pm-date").addEventListener("change", function(e){
-      const v = e.target.value;
-      if(!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+      const v = cleanDate(e.target.value);
+      if(!v) return;
       pmSel = v;
       pmWs = pmSegOf(pmPd(v)).s;
       pmFilterByDay = false;
@@ -2540,7 +2618,7 @@
       if(!isFinite(rawA) || a < 0.01){ showToast("Enter a valid amount"); document.getElementById("pm-amount").focus(); return; }
       if(a > 99999999){ showToast("Amount is too large"); return; }
       const rawD = document.getElementById("pm-date").value;
-      const d = (rawD && /^\d{4}-\d{2}-\d{2}$/.test(rawD)) ? rawD : pmSel;
+      const d = cleanDate(rawD) || pmSel;
       const k = pmDs(pmSegOf(pmPd(d)).s);
       if(appData.pocketMoney.wb[k] === undefined) appData.pocketMoney.wb[k] = pmRateOf(k);
       appData.pocketMoney.exp.push({
@@ -2737,14 +2815,13 @@
     if(!item) return;
     const isMain = (type === 'main');
     const rsnLabel = type === 'main' ? 'Description' : (type === 'variable' ? 'Reason' : 'Item Name');
-    let dateVal = getISODate();
-    if(isMain && item.date && /^\d{4}-\d{2}-\d{2}$/.test(item.date)) dateVal = item.date;
+    const dateVal = isMain ? cleanDate(item.date) : "";
     openModal({
       title:"Edit Entry", isEditForm:true,
       reasonLabel: rsnLabel,
       maxReasonLen: "200",
       editValAmt: item.amount, editValRsn: item.reason,
-      showDate: isMain, editValDate: dateVal,
+      showDate: isMain, dateOptional: isMain, editValDate: dateVal,
       buttons:[
         {label:"Cancel", cls:""},
         {label:"Save", cls:"primary", cb:function(newAmt, newRsn, newDate){
@@ -2755,7 +2832,7 @@
           if(parsedAmt > 99999999){ showToast("Amount is too large"); return false; }
           if(newRsn.length > 200){ showToast("Description is too long"); return false; }
           item.amount = String(parsedAmt); item.reason = newRsn;
-          if(isMain) item.date = newDate || item.date;
+          if(isMain) item.date = cleanDate(newDate);
           render(); showToast("Entry updated ✓");
         }}
       ]
@@ -2906,6 +2983,14 @@
     }
   });
 
+  document.addEventListener("keydown", function(e){
+    if(e.key !== "Escape") return;
+    const overlay = document.getElementById("modalOverlay");
+    if(overlay && overlay.classList.contains("show")){ closeModal(); return; }
+    const menu = document.getElementById("dropdownMenu");
+    if(menu && menu.classList.contains("open")){ closeDropdown(); }
+  });
+
   /* ═══════════════════════════════
      RESET ALL DATA
   ═══════════════════════════════ */
@@ -2935,7 +3020,7 @@
      JSON BACKUP / RESTORE
   ═══════════════════════════════ */
   const APP_NAME = "Safwan Exp - Expense Tracker";
-  const APP_VERSION = "2.2";
+  const APP_VERSION = "1.5.3";
   const BACKUP_SCHEMA = 1;
 
   function buildBackupObject(){
@@ -2968,6 +3053,7 @@
 
   function doBackup(){
     try{
+      flushPendingInputs();
       if(!appData || !Array.isArray(appData.tabs)){ showToast("Backup failed: invalid data"); return; }
       const backupObj = buildBackupObject();
       const json = JSON.stringify(backupObj, null, 2);
@@ -3097,7 +3183,8 @@
           date: cleanDate(x.date)
         };
       });
-      return { name: cleanText(t.name, 60) || "Tab", budget: cleanAmount(t.budget), items: items };
+      const cleanBud = cleanAmount(t.budget);
+      return { name: cleanText(t.name, 60) || "Tab", budget: (cleanBud && Number(cleanBud) > 0) ? cleanBud : "", items: items };
     });
     if(tabs.length === 0) tabs.push({ name:"Main Budget", budget:"", items:[] });
 
@@ -3111,6 +3198,7 @@
     const variable = rawVar.map(function(r){
       return { amount: cleanAmount(r.amount), reason: cleanText(r.reason, 200), done: !!r.done };
     });
+    const cleanInc = cleanAmount(m.income);
     const pmRaw = (raw.pocketMoney && typeof raw.pocketMoney === 'object' && !Array.isArray(raw.pocketMoney)) ? raw.pocketMoney : {};
     const pmBudgetStr = cleanAmount(pmRaw.budget);
     const pmBudget = pmBudgetStr ? r2(Number(pmBudgetStr)) : 0;
@@ -3156,7 +3244,7 @@
       tabs: tabs,
       active: active,
       monthly: {
-        income: cleanAmount(m.income),
+        income: (cleanInc && Number(cleanInc) > 0) ? cleanInc : "",
         fixed: cleanRows(m.fixed),
         variable: variable,
         pocket: restoredPocket
@@ -3207,7 +3295,12 @@
               safeSetStorage("xpns_theme","dark");
             }
             applyTheme();
-            switchPage('main');
+            pmSubTab = 'week';
+            document.getElementById('pm-subtab-week').classList.add('active');
+            document.getElementById('pm-subtab-summary').classList.remove('active');
+            document.getElementById('pm-view-week').style.display = 'block';
+            document.getElementById('pm-view-summary').style.display = 'none';
+            switchPage(DEFAULT_PAGE);
             showToast("Restore successful ✓");
           } catch(e){ showToast("Restore failed: "+e.message); }
         }}
@@ -3326,10 +3419,6 @@
   /* ═══════════════════════════════
      BOOT
   ═══════════════════════════════ */
-  (function(){
-    const dInput = document.getElementById("expense-date");
-    if(dInput && !dInput.value) dInput.value = getISODate();
-  })();
   renderView();
   updateClearLabels();
   syncAndroidBackIntercept();

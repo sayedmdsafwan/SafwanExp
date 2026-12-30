@@ -33,19 +33,19 @@ Safwan Exp keeps your daily spending, weekly pocket money, and monthly budget in
 
 ## ✨ Features
 
-- **Multiple Expense Tabs** — Create separate ledgers (e.g., *Main Budget*, *Trip*, *Business*) with optional spending limits and live remaining balances.
-- **Pocket Money Tracker** — Track weekly pocket money with a dedicated weekly budget, day filter, and **Fuel / Others** category split summary.
+- **Pocket Money Tracker (Home Tab)** — Opens directly to your weekly pocket money tracker with a dedicated weekly budget, 7-day strip, day filter, and **Fuel / Others** category split summary.
+- **Multiple Expense Tabs** — Create separate ledgers (e.g., *Main Budget*, *Trip*, *Business*) with optional spending limits, optional entry dates, and live remaining balances.
 - **Monthly Budget Planner** — Set monthly income and organize **fixed** and **variable** costs with live balance calculation.
 - **Drag to Reorder** — Reorder expenses and budget items effortlessly.
 - **JSON Backup & Restore** — Export all data to a single `.json` file via the system file picker and restore safely with full input validation.
 - **Light & Dark Themes** — Zero-flash startup theme restoration across launches, with responsive phone and desktop layouts.
 - **100% Offline & Private** — Zero network permissions; data never leaves your device.
 
-## 🚀 What's New in v1.5.2
+## 🚀 What's New in v1.5.3
 
-- **Native Android Stability & Predictive Back** — Off-main-thread SAF backup/restore with 5 MB restore cap, double-picker guard, clean WebView teardown, and native Android 17 (API 37) predictive back support via `setBackIntercept`.
-- **Precision & Data Safety** — Exact 2-decimal rounding across all totals, remainders, and inputs (eliminating floating-point drift), hoisted/flushed input debouncing, hardened backup schema & size validation, monotonic Pocket Money entry IDs, and week-rate freezing accuracy.
-- **Smoother UI & PWA Polish** — GPU-composited drag-to-reorder & progress shimmer, split stats/summary updates without list teardown, `DocumentFragment` + `content-visibility: auto` list rendering, zero-FOUC theme startup, non-blocking web fonts, safe-area inset polish, and hardened offline Service Worker (`v1.5.4`).
+- **Pocket Money First Tab** — Moved **Pocket Money** to the first tab (default landing view) across mobile bottom navigation, desktop sidebar, backup restore, and Android 17 predictive back navigation.
+- **Optional Expense Tracker Date** — Tracker entries no longer auto-stamp today's date; Date is now optional (`Date (Optional)`) with a 1-tap clear button in both Add and Edit views, and dateless entries render cleanly without a placeholder dash.
+- **Reliability & Bug Fixes** — Flushes pending debounced inputs before JSON backup, validates calendar dates strictly across Pocket Money and Tracker, normalizes zero budget/income fields on restore, adds `Escape` key dismissal for modals/menus, and bumps offline Service Worker cache to `v1.5.5`.
 
 ## 📲 Install
 

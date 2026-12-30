@@ -10,7 +10,7 @@
  * Always bump `CACHE_NAME` whenever any file in `docs/` changes so returning PWA
  * users receive the updated bundle immediately.
  */
-const CACHE_NAME = 'safwanexp-pwa-v1.5.4';
+const CACHE_NAME = 'safwanexp-pwa-v1.5.5';
 const ASSETS = [
   './',
   './index.html',
